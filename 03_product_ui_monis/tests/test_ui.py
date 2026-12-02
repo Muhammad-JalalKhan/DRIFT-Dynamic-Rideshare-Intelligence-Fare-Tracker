@@ -92,22 +92,26 @@ class TestDriftPhase1(unittest.TestCase):
             self.assertIn(expected_id, found_ids, f"Component ID {expected_id} missing from ride_page")
 
     def test_03_prediction_service_contract(self):
-        """Test prediction service behaves honestly when model is missing."""
-        self.assertFalse(fare_service.is_model_ready())
-
+        """Test prediction service contract (active ML bundle or honest fallback)."""
         # Test incomplete inputs
         res_incomplete = fare_service.predict_fare(None, "queens")
         self.assertFalse(res_incomplete.is_available)
         self.assertEqual(res_incomplete.status_code, "INCOMPLETE_SELECTION")
 
-        # Test complete inputs without model
+        # Test complete inputs
         res_complete = fare_service.predict_fare("manhattan", "brooklyn", "2026-11-22", "08:00", 2)
-        self.assertFalse(res_complete.is_available)
-        self.assertEqual(res_complete.status_code, "MODEL_AWAITING_INTEGRATION")
-        self.assertIsNone(res_complete.predicted_fare)
         self.assertEqual(res_complete.features_used["pickup_location"], "manhattan")
         self.assertEqual(res_complete.features_used["dropoff_location"], "brooklyn")
         self.assertEqual(res_complete.features_used["passenger_count"], 2)
+        if fare_service.is_model_ready():
+            self.assertTrue(res_complete.is_available)
+            self.assertEqual(res_complete.status_code, "SUCCESS")
+            self.assertIsNotNone(res_complete.predicted_fare)
+            self.assertGreater(res_complete.predicted_fare, 0)
+        else:
+            self.assertFalse(res_complete.is_available)
+            self.assertEqual(res_complete.status_code, "MODEL_AWAITING_INTEGRATION")
+            self.assertIsNone(res_complete.predicted_fare)
 
     def test_04_map_callback(self):
         """Test update_map callback returns figure, status pill, and alert."""
@@ -132,10 +136,14 @@ class TestDriftPhase1(unittest.TestCase):
         self.assertTrue(disabled)
         self.assertEqual(label, "Select Locations to Estimate")
 
-        # 2. Both selected, model awaiting integration
+        # 2. Both selected
         disabled, label, feedback = handle_fare_intelligence("manhattan", "brooklyn", "2026-11-22", "08:00", 1, 0)
-        self.assertTrue(disabled)  # Disabled until model is loaded
-        self.assertEqual(label, "Model Integration Pending")
+        if fare_service.is_model_ready():
+            self.assertFalse(disabled)
+            self.assertEqual(label, "Update Estimate")
+        else:
+            self.assertTrue(disabled)
+            self.assertEqual(label, "Model Integration Pending")
 
     def test_06_master_router(self):
         """Test URL router renders corresponding views."""
