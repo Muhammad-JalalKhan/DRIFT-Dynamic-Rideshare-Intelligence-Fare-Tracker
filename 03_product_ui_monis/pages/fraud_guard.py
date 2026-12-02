@@ -78,10 +78,10 @@ def fraud_guard_page():
                         html.Span("Quick-Load Test Receipts:", className="drift-muted small fw-semibold me-3 mb-2 mb-md-0"),
                         html.Div(
                             [
-                                dbc.Button("Normal Manhattan Hop", id="fg-preset-normal-hop", size="sm", color="dark", className="drift-btn-utility me-2 mb-2"),
-                                dbc.Button("Airport Run (JFK)", id="fg-preset-airport", size="sm", color="dark", className="drift-btn-utility me-2 mb-2"),
-                                dbc.Button("Overcharged Short Trip", id="fg-preset-overcharge", size="sm", color="dark", className="drift-btn-utility me-2 mb-2 text-warning"),
-                                dbc.Button("Metering Glitch (Duration)", id="fg-preset-glitch", size="sm", color="dark", className="drift-btn-utility mb-2 text-danger")
+                                dbc.Button("🟢 Fair Manhattan ($14.50)", id="fg-preset-normal-hop", size="sm", color="dark", className="drift-btn-utility neo-btn me-2 mb-2"),
+                                dbc.Button("✈️ JFK Airport ($65.00)", id="fg-preset-airport", size="sm", color="dark", className="drift-btn-utility neo-btn me-2 mb-2"),
+                                dbc.Button("🚨 Overcharged ($85.00 / 0.6mi)", id="fg-preset-overcharge", size="sm", color="dark", className="drift-btn-utility neo-btn me-2 mb-2 text-warning"),
+                                dbc.Button("⚠️ Gridlock Glitch (68 min)", id="fg-preset-glitch", size="sm", color="dark", className="drift-btn-utility neo-btn mb-2 text-danger")
                             ],
                             className="d-flex flex-wrap"
                         )
@@ -90,7 +90,7 @@ def fraud_guard_page():
                 )
             ]
         ),
-        className="drift-card mb-4"
+        className="drift-card glass-frosted-strong mb-4"
     )
 
     # Input Form Card
@@ -112,7 +112,7 @@ def fraud_guard_page():
                                     max=100.0,
                                     step=0.1,
                                     value=2.5,
-                                    className="drift-form-control mb-3"
+                                    className="drift-form-control neo-inset mb-3 tabular-nums"
                                 )
                             ],
                             xs=12,
@@ -128,7 +128,7 @@ def fraud_guard_page():
                                     max=500.0,
                                     step=0.5,
                                     value=14.5,
-                                    className="drift-form-control mb-3"
+                                    className="drift-form-control neo-inset mb-3 tabular-nums"
                                 )
                             ],
                             xs=12,
@@ -144,7 +144,7 @@ def fraud_guard_page():
                                     max=300.0,
                                     step=1.0,
                                     value=12.0,
-                                    className="drift-form-control mb-3"
+                                    className="drift-form-control neo-inset mb-3 tabular-nums"
                                 )
                             ],
                             xs=12,
@@ -156,23 +156,23 @@ def fraud_guard_page():
                 html.Div(
                     [
                         dbc.Button(
-                            "Audit Receipt Telemetry",
+                            "🔍 Audit Receipt Telemetry",
                             id="fg-audit-btn",
                             color="info",
                             className="drift-predict-btn me-2"
                         ),
                         dbc.Button(
-                            "Reset",
+                            "↺ Reset",
                             id="fg-reset-btn",
                             color="dark",
-                            className="drift-btn-utility"
+                            className="drift-btn-utility neo-btn"
                         )
                     ],
                     className="d-flex align-items-center mt-2"
                 )
             ]
         ),
-        className="drift-card mb-4"
+        className="drift-card glass-frosted-strong mb-4"
     )
 
     # Result Output Container
@@ -284,9 +284,25 @@ def audit_receipt_callback(audit_clicks, p1, p2, p3, p4, distance, fare, duratio
 
     # Style by anomaly state
     badge_color = "danger" if is_anomaly else "success"
-    badge_text = "UNUSUAL FARE PATTERN DETECTED" if is_anomaly else "VERIFIED NORMAL FARE PATTERN"
+    badge_text = "SUSPECTED OVERCHARGE / ANOMALY" if is_anomaly else "VERIFIED FAIR FARE"
     card_border = "border-danger border-opacity-75" if is_anomaly else "border-success border-opacity-75"
-    hero_icon = "⚠️" if is_anomaly else "✅"
+    hero_icon = "🚨" if is_anomaly else "✅"
+    verdict_class = "drift-verdict-fraud" if is_anomaly else "drift-verdict-safe"
+
+    expected_fare = max(5.50, 3.00 + float(distance) * 3.50 + 2.50)
+    overcharge_diff = float(fare) - expected_fare
+    if is_anomaly:
+        plain_english_summary = (
+            f"This receipt (${float(fare):.2f} for {float(distance):.1f} mi) is significantly above the typical NYC TLC baseline (~${expected_fare:.2f}). "
+            + (f"Potential overcharge of ~${overcharge_diff:.2f} detected." if overcharge_diff > 5 else "Unusual duration or metering rate detected.")
+        )
+    else:
+        plain_english_summary = (
+            f"This fare (${float(fare):.2f} for {float(distance):.1f} mi in {float(duration):.0f} min) aligns cleanly with standard NYC TLC rates (~${expected_fare:.2f} baseline). No meter anomalies detected."
+        )
+
+    needle_pct = max(2.0, min(98.0, float(score) * 100.0))
+    thresh_pct = max(5.0, min(95.0, float(thresh) * 100.0))
 
     # Diagnostics items
     diagnostic_items = [
@@ -297,7 +313,10 @@ def audit_receipt_callback(audit_clicks, p1, p2, p3, p4, distance, fare, duratio
     return dbc.Card(
         dbc.CardBody(
             [
-                # Status Banner
+                # Laser Scanner Animation Beam
+                html.Div(className="drift-laser-beam"),
+
+                # Plain-English Verdict Banner
                 html.Div(
                     [
                         html.Div(
@@ -307,23 +326,61 @@ def audit_receipt_callback(audit_clicks, p1, p2, p3, p4, distance, fare, duratio
                                     [
                                         dbc.Badge(badge_text, color=badge_color, className="drift-badge-status mb-1"),
                                         html.H4(
-                                            "Audit Status: " + ("Flagged for Review" if is_anomaly else "Standard Telemetry"),
-                                            className="text-white mb-0"
-                                        )
+                                            "Flagged for Overcharge / Metering Review" if is_anomaly else "Fair Fare Confirmed",
+                                            className="text-white mb-1"
+                                        ),
+                                        html.P(plain_english_summary, className="text-light opacity-75 small mb-0")
                                     ]
                                 )
                             ],
-                            className="d-flex align-items-center"
+                            className="d-flex align-items-start"
+                        )
+                    ],
+                    className=f"{verdict_class} p-3 mb-4"
+                ),
+
+                # Horizontal Speedometer Anomaly Risk Gauge
+                html.Div(
+                    [
+                        html.Div(
+                            [
+                                html.Span("ANOMALY RISK METER", className="drift-eyebrow"),
+                                html.Span(
+                                    f"Risk Score: {score:.4f} (Cutoff: {thresh:.4f})",
+                                    className="small fw-bold tabular-nums " + ("text-danger" if is_anomaly else "text-success")
+                                )
+                            ],
+                            className="d-flex justify-content-between align-items-center mb-4"
                         ),
                         html.Div(
                             [
-                                html.Span("Decision Rule: ", className="drift-muted small"),
-                                html.Code(f"score ({score:.4f}) > threshold ({thresh:.4f})", className="drift-code-snippet")
+                                html.Div(
+                                    [
+                                        html.Div(
+                                            html.Span(f"Cutoff {thresh:.4f}", className="drift-gauge-cutoff-label"),
+                                            className="drift-gauge-cutoff",
+                                            style={"left": f"{thresh_pct:.2f}%"}
+                                        ),
+                                        html.Div(
+                                            className="drift-gauge-needle",
+                                            style={"left": f"{needle_pct:.2f}%"}
+                                        )
+                                    ],
+                                    className="drift-gauge-track"
+                                )
                             ],
-                            className="mt-2 mt-md-0"
+                            className="position-relative"
+                        ),
+                        html.Div(
+                            [
+                                html.Span("0.00 (Safe)", className="drift-muted-subtle small"),
+                                html.Span("0.55 (Borderline)", className="drift-muted-subtle small"),
+                                html.Span("1.00 (High Anomaly)", className="drift-muted-subtle small")
+                            ],
+                            className="d-flex justify-content-between mt-2"
                         )
                     ],
-                    className="d-flex flex-column flex-md-row justify-content-between align-items-md-center pb-3 mb-3 border-bottom border-secondary border-opacity-25"
+                    className="glass-gauge-trough mb-4"
                 ),
 
                 # Metric Cards
@@ -335,7 +392,7 @@ def audit_receipt_callback(audit_clicks, p1, p2, p3, p4, distance, fare, duratio
                                     html.Span("ISOLATION SCORE", className="drift-metric-label"),
                                     html.H3(
                                         f"{score:.4f}",
-                                        className="drift-metric-val mb-0 " + ("text-danger" if is_anomaly else "text-info")
+                                        className="drift-metric-val mb-0 tabular-nums " + ("text-danger" if is_anomaly else "text-info")
                                     ),
                                     html.Span(f"Threshold: {thresh:.4f}", className="drift-muted small")
                                 ],
@@ -351,7 +408,7 @@ def audit_receipt_callback(audit_clicks, p1, p2, p3, p4, distance, fare, duratio
                                     html.Span("COST PER MILE", className="drift-metric-label"),
                                     html.H3(
                                         f"${fare_per_mile:.2f}/mi",
-                                        className="drift-metric-val mb-0 " + ("text-warning" if fare_per_mile > 10.0 else "text-white")
+                                        className="drift-metric-val mb-0 tabular-nums " + ("text-warning" if fare_per_mile > 10.0 else "text-white")
                                     ),
                                     html.Span("NYC norm: $3.50–$6.50/mi", className="drift-muted small")
                                 ],
@@ -365,7 +422,7 @@ def audit_receipt_callback(audit_clicks, p1, p2, p3, p4, distance, fare, duratio
                             html.Div(
                                 [
                                     html.Span("AVERAGE SPEED", className="drift-metric-label"),
-                                    html.H3(f"{mph:.1f} mph", className="drift-metric-val text-white mb-0"),
+                                    html.H3(f"{mph:.1f} mph", className="drift-metric-val text-white mb-0 tabular-nums"),
                                     html.Span(f"Duration: {float(duration):.0f} min for {float(distance):.1f} mi", className="drift-muted small")
                                 ],
                                 className="drift-kpi-box p-3 rounded"
@@ -377,13 +434,23 @@ def audit_receipt_callback(audit_clicks, p1, p2, p3, p4, distance, fare, duratio
                     className="mb-4"
                 ),
 
-                # Diagnostic Breakdown
-                html.Div(
+                # Collapsible Technical Telemetry & Diagnostic Breakdown
+                html.Details(
                     [
-                        html.H5("Diagnostic Analysis", className="text-white mb-2"),
-                        html.Ul(diagnostic_items, className="ps-3 mb-3")
+                        html.Summary(
+                            "Technical Model Telemetry & Diagnostic Reasons",
+                            className="text-info small fw-semibold mb-2",
+                            style={"cursor": "pointer"}
+                        ),
+                        html.Div(
+                            [
+                                html.Code(f"Decision Rule: score ({score:.4f}) > threshold ({thresh:.4f})", className="drift-code-snippet d-block mb-2"),
+                                html.Ul(diagnostic_items, className="ps-3 mb-2")
+                            ],
+                            className="drift-diagnostic-panel p-3 rounded mt-2"
+                        )
                     ],
-                    className="drift-diagnostic-panel p-3 rounded mb-3"
+                    className="mb-3"
                 ),
 
                 # Model Provenance Footer
@@ -397,5 +464,5 @@ def audit_receipt_callback(audit_clicks, p1, p2, p3, p4, distance, fare, duratio
                 )
             ]
         ),
-        className=f"drift-card {card_border}"
+        className=f"drift-card glass-frosted-strong drift-scanner-container drift-fade-in {card_border}"
     )

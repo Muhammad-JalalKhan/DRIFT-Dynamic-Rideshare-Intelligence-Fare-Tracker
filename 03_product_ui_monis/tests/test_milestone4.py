@@ -22,6 +22,7 @@ from services.anomaly_service import anomaly_service, AnomalyService, AnomalyRes
 from services.clustering_service import clustering_service, ClusteringService, ClusterResult
 from services.rules_service import rules_service, RulesService
 from services.prediction_service import fare_service
+from services.surge_service import surge_service
 from pages.fraud_guard import fraud_guard_page, handle_presets, audit_receipt_callback
 from pages.ride import create_nyc_map, resolve_coordinates
 from app import app, display_page
@@ -235,6 +236,20 @@ class TestDriftMilestone4(unittest.TestCase):
         man = resolve_coordinates("manhattan")
         self.assertIsNotNone(man)
         self.assertEqual(man["name"], "Manhattan")
+
+    def test_12_surge_classifier_inference(self):
+        """Tests live inference on teammate's surge_classifier_bundle.pkl."""
+        self.assertTrue(surge_service.is_ready(), "Surge classifier bundle should be ready")
+
+        # Short hop: should be standard tier
+        res_short = surge_service.classify_trip(1.2, 7.0, 10.3, is_airport=False, pickup_time="12:00", pickup_borough="Manhattan")
+        self.assertTrue(res_short.is_available)
+        self.assertFalse(res_short.is_high_fare)
+
+        # Airport long trip: should be high-fare tier
+        res_air = surge_service.classify_trip(16.0, 42.0, 22.8, is_airport=True, pickup_time="17:30", pickup_borough="Queens")
+        self.assertTrue(res_air.is_available)
+        self.assertTrue(res_air.is_high_fare)
 
 
 if __name__ == "__main__":

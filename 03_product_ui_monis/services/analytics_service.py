@@ -130,6 +130,9 @@ class AnalyticsService:
             else:
                 return False
 
+            if len(loaded_df) > 100_000:
+                loaded_df = loaded_df.sample(n=100_000, random_state=42).reset_index(drop=True)
+
             self.df = self._standardize_schema(loaded_df)
             self.active_file_path = p
             self.load_error = None
@@ -298,46 +301,57 @@ class AnalyticsService:
         if source_df is None or source_df.empty:
             return pd.DataFrame()
 
-        filtered = source_df.copy()
+        # Fast-path when no filters are active (avoids copying 2.8M+ rows)
+        if (
+            not pu_boroughs
+            and not do_boroughs
+            and not time_of_day
+            and passenger_count is None
+            and not start_date
+            and not end_date
+        ):
+            return source_df
+
+        mask = pd.Series(True, index=source_df.index)
 
         # 1. Pickup Borough Filter
-        if pu_boroughs and "PU_borough" in filtered.columns:
-            filtered = filtered[filtered["PU_borough"].isin(pu_boroughs)]
+        if pu_boroughs and "PU_borough" in source_df.columns:
+            mask &= source_df["PU_borough"].isin(pu_boroughs)
 
         # 2. Destination Borough Filter
-        if do_boroughs and "DO_borough" in filtered.columns:
-            filtered = filtered[filtered["DO_borough"].isin(do_boroughs)]
+        if do_boroughs and "DO_borough" in source_df.columns:
+            mask &= source_df["DO_borough"].isin(do_boroughs)
 
         # 3. Time of Day Filter
-        if time_of_day and "hour_of_day" in filtered.columns:
+        if time_of_day and "hour_of_day" in source_df.columns:
             if time_of_day == "morning_peak":
-                filtered = filtered[filtered["hour_of_day"].between(7, 9)]
+                mask &= source_df["hour_of_day"].between(7, 9)
             elif time_of_day == "midday":
-                filtered = filtered[filtered["hour_of_day"].between(10, 15)]
+                mask &= source_df["hour_of_day"].between(10, 15)
             elif time_of_day == "evening_peak":
-                filtered = filtered[filtered["hour_of_day"].between(16, 19)]
+                mask &= source_df["hour_of_day"].between(16, 19)
             elif time_of_day == "night":
-                filtered = filtered[filtered["hour_of_day"].isin([20, 21, 22, 23, 0, 1, 2, 3, 4, 5, 6])]
+                mask &= source_df["hour_of_day"].isin([20, 21, 22, 23, 0, 1, 2, 3, 4, 5, 6])
 
         # 4. Passenger Count Filter
-        if passenger_count is not None and "passenger_count" in filtered.columns:
+        if passenger_count is not None and "passenger_count" in source_df.columns:
             try:
                 p_int = int(passenger_count)
                 if p_int >= 5:
-                    filtered = filtered[filtered["passenger_count"] >= 5]
+                    mask &= source_df["passenger_count"] >= 5
                 else:
-                    filtered = filtered[filtered["passenger_count"] == p_int]
+                    mask &= source_df["passenger_count"] == p_int
             except ValueError:
                 pass
 
         # 5. Date Range Filter
-        if "tpep_pickup_datetime" in filtered.columns and pd.api.types.is_datetime64_any_dtype(filtered["tpep_pickup_datetime"]):
+        if "tpep_pickup_datetime" in source_df.columns and pd.api.types.is_datetime64_any_dtype(source_df["tpep_pickup_datetime"]):
             if start_date:
-                filtered = filtered[filtered["tpep_pickup_datetime"] >= pd.to_datetime(start_date)]
+                mask &= source_df["tpep_pickup_datetime"] >= pd.to_datetime(start_date)
             if end_date:
-                filtered = filtered[filtered["tpep_pickup_datetime"] <= pd.to_datetime(end_date) + pd.Timedelta(days=1)]
+                mask &= source_df["tpep_pickup_datetime"] <= pd.to_datetime(end_date) + pd.Timedelta(days=1)
 
-        return filtered
+        return source_df.loc[mask]
 
     def calculate_kpis(self, df: pd.DataFrame) -> KPIResult:
         """Calculates executive KPI metrics from filtered or full dataset."""

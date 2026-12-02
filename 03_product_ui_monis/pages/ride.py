@@ -13,6 +13,7 @@ import dash_bootstrap_components as dbc
 import plotly.graph_objects as go
 from services.prediction_service import fare_service
 from services.zone_service import zone_service
+from services.surge_service import surge_service
 
 # Temporary representative coordinates for NYC boroughs (retained for test compatibility)
 LOCATION_COORDINATES = {
@@ -315,6 +316,36 @@ def ride_page():
     journey_planner_card = dbc.Card(
         dbc.CardBody(
             [
+                # 3-Step Visual Stepper
+                html.Div(
+                    [
+                        html.Div(
+                            [
+                                html.Span("1", className="drift-step-num"),
+                                html.Span("Pick Zones")
+                            ],
+                            className="drift-step-item active"
+                        ),
+                        html.Span("→", className="drift-step-arrow"),
+                        html.Div(
+                            [
+                                html.Span("2", className="drift-step-num"),
+                                html.Span("Set Schedule")
+                            ],
+                            className="drift-step-item active"
+                        ),
+                        html.Span("→", className="drift-step-arrow"),
+                        html.Div(
+                            [
+                                html.Span("3", className="drift-step-num"),
+                                html.Span("Transparent Fare")
+                            ],
+                            className="drift-step-item active"
+                        )
+                    ],
+                    className="drift-stepper"
+                ),
+
                 html.Div(
                     [
                         html.H4("Journey Planner", className="mb-1 text-white"),
@@ -325,11 +356,11 @@ def ride_page():
                 # Airport Quick-Select Chips
                 html.Div(
                     [
-                        html.Span("Quick Airports:", className="drift-muted-subtle small me-2"),
-                        dbc.Button("JFK (132)", id="chip-jfk", size="sm", color="dark", className="drift-btn-chip me-1 mb-2"),
-                        dbc.Button("LGA (138)", id="chip-lga", size="sm", color="dark", className="drift-btn-chip me-1 mb-2"),
-                        dbc.Button("EWR (1)", id="chip-ewr", size="sm", color="dark", className="drift-btn-chip me-1 mb-2"),
-                        dbc.Button("Midtown (161)", id="chip-midtown", size="sm", color="dark", className="drift-btn-chip mb-2")
+                        html.Span("Quick Destinations:", className="drift-muted-subtle small me-2"),
+                        dbc.Button("✈ JFK (132)", id="chip-jfk", size="sm", color="dark", className="drift-btn-chip neo-btn me-1 mb-2"),
+                        dbc.Button("✈ LGA (138)", id="chip-lga", size="sm", color="dark", className="drift-btn-chip neo-btn me-1 mb-2"),
+                        dbc.Button("✈ EWR (1)", id="chip-ewr", size="sm", color="dark", className="drift-btn-chip neo-btn me-1 mb-2"),
+                        dbc.Button("🏙️ Midtown (161)", id="chip-midtown", size="sm", color="dark", className="drift-btn-chip neo-btn mb-2")
                     ],
                     className="d-flex flex-wrap align-items-center mb-3"
                 ),
@@ -363,14 +394,14 @@ def ride_page():
                             id="swap-locations-btn",
                             size="sm",
                             color="dark",
-                            className="drift-btn-utility mb-3"
+                            className="drift-btn-utility neo-btn mb-3"
                         ),
                         dbc.Button(
                             "↺ Reset",
                             id="reset-trip-btn",
                             size="sm",
                             color="dark",
-                            className="drift-btn-utility ms-2 mb-3"
+                            className="drift-btn-utility neo-btn ms-2 mb-3"
                         )
                     ],
                     className="d-flex justify-content-end"
@@ -464,7 +495,7 @@ def ride_page():
                 )
             ]
         ),
-        className="drift-card mb-4"
+        className="drift-card glass-frosted-strong mb-4"
     )
 
     # Fare Estimation Interface Card
@@ -501,7 +532,7 @@ def ride_page():
                 )
             ]
         ),
-        className="drift-card mb-4"
+        className="drift-card glass-frosted-strong mb-4"
     )
 
     # Interactive NYC Map Card
@@ -752,35 +783,140 @@ def handle_fare_intelligence(pickup, dropoff, trip_date, trip_time, passengers, 
             className="badge px-2 py-1 me-2"
         )
 
+    # Surge / High-Fare Tier badge (RandomForestClassifier)
+    surge_pill = None
+    if res.features_used:
+        s_res = surge_service.classify_trip(
+            trip_distance=res.features_used.get("trip_distance_miles", 4.2),
+            duration_min=res.features_used.get("duration_minutes", 15.0),
+            avg_speed_mph=res.features_used.get("avg_speed_mph", 16.0),
+            is_airport=res.features_used.get("is_airport", False),
+            pickup_time=trip_time,
+            pickup_borough=pu_info.get("borough") if pu_info else None
+        )
+        if s_res.is_available:
+            surge_pill = html.Span(
+                f"⚡ {s_res.label} ({s_res.probability * 100:.0f}%)",
+                style={
+                    "backgroundColor": "rgba(255,255,255,0.08)",
+                    "color": s_res.badge_color,
+                    "border": f"1px solid {s_res.badge_color}"
+                },
+                className="badge px-2 py-1"
+            )
+
     if res.is_available and res.predicted_fare is not None:
         # ML Model Active branch
+        dist_miles = res.features_used.get("trip_distance_miles", 4.2) if res.features_used else 4.2
+        fare_low, fare_high = res.fare_range if res.fare_range else (round(res.predicted_fare * 0.92, 2), round(res.predicted_fare * 1.12, 2))
         fare_display = html.Div(
             [
                 html.Div(
                     [
-                        html.Span("$", className="drift-fare-symbol"),
-                        html.Span(f"{res.predicted_fare:.2f}", className="drift-fare-value"),
-                        html.Span("USD", className="drift-fare-currency ms-2"),
-                        html.Div(cluster_pill, className="ms-auto") if cluster_pill else None
+                        cluster_pill if cluster_pill else None,
+                        surge_pill if surge_pill else None
                     ],
-                    className="d-flex align-items-baseline mb-2"
+                    className="d-flex flex-wrap align-items-center gap-2 mb-3"
                 ),
-                html.P(res.message, className="text-success small mb-0")
+                html.Div(
+                    [
+                        html.Div(
+                            [
+                                html.Span("ML FARE ESTIMATE", className="drift-eyebrow"),
+                                html.Span("RIDGE REGRESSION", className="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25")
+                            ],
+                            className="d-flex justify-content-between align-items-center mb-2"
+                        ),
+                        html.Div(
+                            [
+                                html.Span("$", className="fs-4 fw-bold text-info me-1"),
+                                html.Span(f"{res.predicted_fare:.2f}", className="fs-2 fw-extrabold text-white tabular-nums"),
+                                html.Span("USD", className="drift-muted small ms-2")
+                            ],
+                            className="d-flex align-items-baseline mb-2"
+                        ),
+                        html.Div(
+                            [
+                                html.Span("Expected Range"),
+                                html.Span(f"${fare_low:.2f} – ${fare_high:.2f}", className="tabular-nums fw-semibold text-white")
+                            ],
+                            className="drift-receipt-row"
+                        ),
+                        html.Div(
+                            [
+                                html.Span("Estimated Distance"),
+                                html.Span(f"~{dist_miles:.1f} miles", className="tabular-nums fw-semibold text-white")
+                            ],
+                            className="drift-receipt-row"
+                        ),
+                        html.Div(
+                            [
+                                html.Span("Model Bundle"),
+                                html.Span(res.model_version or "fare_regressor_bundle.pkl", className="text-info small")
+                            ],
+                            className="drift-receipt-row"
+                        )
+                    ],
+                    className="glass-receipt p-3 mb-2"
+                ),
+                html.P(res.message, className="text-success small mb-0 mt-2")
             ],
-            className="drift-fare-box p-3 rounded mb-3"
+            className="drift-fare-box p-3 rounded mb-3 drift-fade-in"
         )
         btn_label = "Update Estimate"
     else:
-        # Awaiting ML Integration branch (honest and transparent)
-        baseline_quote_line = None
+        # Awaiting ML Integration branch (honest and transparent with itemized TLC reference receipt)
+        dist_miles = res.features_used.get("trip_distance_miles", 4.2) if res.features_used else 4.2
+        mileage_cost = dist_miles * 3.50
+        base_flag_drop = 3.00
+        congestion_fee = 2.50
+
+        baseline_receipt = None
         if res.baseline_estimate:
-            baseline_quote_line = html.Div(
+            baseline_receipt = html.Div(
                 [
-                    html.Span("TLC Reference Tariff: ", className="drift-muted small"),
-                    html.Strong(f"~${res.baseline_estimate:.2f} USD", className="text-light small me-2"),
-                    html.Span(f"({res.fare_range[0]:.2f} – ${res.fare_range[1]:.2f} range)", className="drift-muted-subtle small")
+                    html.Div(
+                        [
+                            html.Span("TLC Reference Breakdown", className="drift-eyebrow"),
+                            html.Span("ESTIMATED", className="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25")
+                        ],
+                        className="d-flex justify-content-between align-items-center mb-2"
+                    ),
+                    html.Div(
+                        [
+                            html.Span("Base Flag Drop"),
+                            html.Span(f"${base_flag_drop:.2f}", className="tabular-nums fw-semibold text-white")
+                        ],
+                        className="drift-receipt-row"
+                    ),
+                    html.Div(
+                        [
+                            html.Span(f"Distance (~{dist_miles:.1f} mi × $3.50/mi)"),
+                            html.Span(f"${mileage_cost:.2f}", className="tabular-nums fw-semibold text-white")
+                        ],
+                        className="drift-receipt-row"
+                    ),
+                    html.Div(
+                        [
+                            html.Span("NYC Congestion Surcharge"),
+                            html.Span(f"${congestion_fee:.2f}", className="tabular-nums fw-semibold text-white")
+                        ],
+                        className="drift-receipt-row"
+                    ),
+                    html.Div(
+                        [
+                            html.Span("Estimated Tariff Range", className="text-white fw-bold small"),
+                            html.Div(
+                                [
+                                    html.Span(f"~${res.baseline_estimate:.2f}", className="fs-5 fw-bold text-info tabular-nums me-2"),
+                                    html.Span(f"(${res.fare_range[0]:.2f} – ${res.fare_range[1]:.2f})", className="drift-muted small tabular-nums")
+                                ]
+                            )
+                        ],
+                        className="drift-receipt-total"
+                    )
                 ],
-                className="mt-2 pt-2 border-top border-secondary border-opacity-10"
+                className="glass-receipt p-3 mt-3"
             )
 
         fare_display = html.Div(
@@ -794,7 +930,7 @@ def handle_fare_intelligence(pickup, dropoff, trip_date, trip_time, passengers, 
                         ),
                         cluster_pill if cluster_pill else None
                     ],
-                    className="d-flex align-items-center mb-2"
+                    className="d-flex flex-wrap align-items-center gap-2 mb-2"
                 ),
                 html.H5("Prediction Engine Pending", className="text-white mb-2"),
                 html.P(
@@ -811,9 +947,9 @@ def handle_fare_intelligence(pickup, dropoff, trip_date, trip_time, passengers, 
                     ],
                     className="drift-contract-box p-2 rounded"
                 ),
-                baseline_quote_line
+                baseline_receipt
             ],
-            className="drift-fare-box-pending p-3 rounded mb-2"
+            className="drift-fare-box-pending p-3 rounded mb-2 drift-fade-in"
         )
         btn_label = "Model Integration Pending"
 
