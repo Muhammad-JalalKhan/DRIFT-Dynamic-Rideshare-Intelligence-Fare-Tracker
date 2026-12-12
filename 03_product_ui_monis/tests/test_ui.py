@@ -108,6 +108,11 @@ class TestDriftPhase1(unittest.TestCase):
             self.assertEqual(res_complete.status_code, "SUCCESS")
             self.assertIsNotNone(res_complete.predicted_fare)
             self.assertGreater(res_complete.predicted_fare, 0)
+            self.assertGreaterEqual(res_complete.p25_fare, 3)
+            self.assertLessEqual(res_complete.p25_fare, res_complete.p50_fare)
+            self.assertLessEqual(res_complete.p50_fare, res_complete.p75_fare)
+            self.assertEqual(res_complete.predicted_fare, res_complete.p50_fare)
+            self.assertEqual(res_complete.fare_range, (res_complete.p25_fare, res_complete.p75_fare))
         else:
             self.assertFalse(res_complete.is_available)
             self.assertEqual(res_complete.status_code, "MODEL_AWAITING_INTEGRATION")

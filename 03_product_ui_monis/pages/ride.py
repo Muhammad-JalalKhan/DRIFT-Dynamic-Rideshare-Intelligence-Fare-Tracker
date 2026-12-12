@@ -13,7 +13,7 @@ import dash_bootstrap_components as dbc
 import plotly.graph_objects as go
 from services.prediction_service import fare_service
 from services.zone_service import zone_service
-from services.surge_service import surge_service
+from services.tip_service import tip_service
 
 # Temporary representative coordinates for NYC boroughs (retained for test compatibility)
 LOCATION_COORDINATES = {
@@ -786,13 +786,14 @@ def handle_fare_intelligence(pickup, dropoff, trip_date, trip_time, passengers, 
     # Surge / High-Fare Tier badge (RandomForestClassifier)
     surge_pill = None
     if res.features_used:
-        s_res = surge_service.classify_trip(
+        s_res = tip_service.classify_trip(
             trip_distance=res.features_used.get("trip_distance_miles", 4.2),
             duration_min=res.features_used.get("duration_minutes", 15.0),
             avg_speed_mph=res.features_used.get("avg_speed_mph", 16.0),
-            is_airport=res.features_used.get("is_airport", False),
+            passenger_count=passengers,
             pickup_time=trip_time,
-            pickup_borough=pu_info.get("borough") if pu_info else None
+            pickup_borough=res.features_used.get("PU_borough"),
+            dropoff_borough=res.features_used.get("DO_borough")
         )
         if s_res.is_available:
             surge_pill = html.Span(
@@ -823,7 +824,7 @@ def handle_fare_intelligence(pickup, dropoff, trip_date, trip_time, passengers, 
                         html.Div(
                             [
                                 html.Span("ML FARE ESTIMATE", className="drift-eyebrow"),
-                                html.Span("RIDGE REGRESSION", className="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25")
+                                html.Span("QUANTILE REGRESSION", className="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25")
                             ],
                             className="d-flex justify-content-between align-items-center mb-2"
                         ),

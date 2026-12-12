@@ -22,7 +22,7 @@ from services.anomaly_service import anomaly_service, AnomalyService, AnomalyRes
 from services.clustering_service import clustering_service, ClusteringService, ClusterResult
 from services.rules_service import rules_service, RulesService
 from services.prediction_service import fare_service
-from services.surge_service import surge_service
+from services.tip_service import tip_service
 from pages.fraud_guard import fraud_guard_page, handle_presets, audit_receipt_callback
 from pages.ride import create_nyc_map, resolve_coordinates
 from app import app, display_page
@@ -142,23 +142,15 @@ class TestDriftMilestone4(unittest.TestCase):
     # 4. K-Means Clustering Tests
     # ==========================================
 
-    def test_07_kmeans_clustering_inference(self):
-        """Tests live classification on teammate's kmeans_bundle.pkl."""
-        self.assertTrue(clustering_service.is_ready(), "KMeans model bundle should be ready")
-
-        # City Hop trip: 1.2 mi, 8 min, 9 mph
-        res_hop = clustering_service.classify_trip(1.2, 8.0, 9.0)
-        self.assertTrue(res_hop.is_available)
-        self.assertEqual(res_hop.cluster_id, 2)
-        self.assertEqual(res_hop.cluster_name, "City Hops")
-        self.assertEqual(res_hop.badge_color, "#06b6d4")
-
-        # Airport trip: 18 mi, 45 min, 24 mph
-        res_air = clustering_service.classify_trip(18.0, 45.0, 24.0)
-        self.assertTrue(res_air.is_available)
-        self.assertEqual(res_air.cluster_id, 1)
-        self.assertEqual(res_air.cluster_name, "Airport / Long-Haul")
-        self.assertEqual(res_air.badge_color, "#f59e0b")
+    def test_07_zone_demand_assignments(self):
+        """The replacement bundle classifies zones, not individual trips."""
+        self.assertTrue(clustering_service.is_ready())
+        result = clustering_service.classify_zone(1)
+        self.assertTrue(result.is_available)
+        self.assertEqual(result.cluster_id, 0)
+        self.assertIn("Daytime", result.cluster_name)
+        self.assertEqual(result.total_pickups, 9)
+        self.assertFalse(clustering_service.classify_zone(99999).is_available)
 
     # ==========================================
     # 5. Association Rules Tests
@@ -237,19 +229,12 @@ class TestDriftMilestone4(unittest.TestCase):
         self.assertIsNotNone(man)
         self.assertEqual(man["name"], "Manhattan")
 
-    def test_12_surge_classifier_inference(self):
-        """Tests live inference on teammate's surge_classifier_bundle.pkl."""
-        self.assertTrue(surge_service.is_ready(), "Surge classifier bundle should be ready")
-
-        # Short hop: should be standard tier
-        res_short = surge_service.classify_trip(1.2, 7.0, 10.3, is_airport=False, pickup_time="12:00", pickup_borough="Manhattan")
-        self.assertTrue(res_short.is_available)
-        self.assertFalse(res_short.is_high_fare)
-
-        # Airport long trip: should be high-fare tier
-        res_air = surge_service.classify_trip(16.0, 42.0, 22.8, is_airport=True, pickup_time="17:30", pickup_borough="Queens")
-        self.assertTrue(res_air.is_available)
-        self.assertTrue(res_air.is_high_fare)
+    def test_12_tip_classifier_inference(self):
+        result = tip_service.classify_trip(1.2, 7, 10.3, 1, "12:00", "Manhattan", "Brooklyn")
+        self.assertTrue(result.is_available)
+        self.assertGreaterEqual(result.probability, 0)
+        self.assertLessEqual(result.probability, 1)
+        self.assertEqual(result.is_generous_tip, result.probability >= .5)
 
 
 if __name__ == "__main__":

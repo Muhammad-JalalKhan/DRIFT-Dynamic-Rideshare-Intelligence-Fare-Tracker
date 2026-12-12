@@ -28,36 +28,11 @@ class RulesService:
 
     def _load_rules(self) -> None:
         """Loads rule JSON files from saved_models directory."""
-        repo_paths = [
-            self.models_dir / "repositioning_rules.json",
-            self.models_dir.parent.parent / "02_ml_modeling_anoushey" / "saved_models" / "repositioning_rules.json",
-            Path("saved_models/repositioning_rules.json"),
-            Path("../saved_models/repositioning_rules.json")
-        ]
-        surge_paths = [
-            self.models_dir / "surge_rules.json",
-            self.models_dir.parent.parent / "02_ml_modeling_anoushey" / "saved_models" / "surge_rules.json",
-            Path("saved_models/surge_rules.json"),
-            Path("../saved_models/surge_rules.json")
-        ]
-
-        for p in repo_paths:
-            if p.exists():
-                try:
-                    with open(p, "r", encoding="utf-8") as f:
-                        self._repositioning_rules = json.load(f)
-                    break
-                except Exception:
-                    continue
-
-        for p in surge_paths:
-            if p.exists():
-                try:
-                    with open(p, "r", encoding="utf-8") as f:
-                        self._surge_rules = json.load(f)
-                    break
-                except Exception:
-                    continue
+        from services.engine_service import engine, DriftInferenceEngine
+        active = engine if self.models_dir == Path(__file__).resolve().parent.parent / "saved_models" else DriftInferenceEngine(self.models_dir)
+        bundles = active.bundles.get("rules", [[], []])
+        self._repositioning_rules, self._surge_rules = bundles
+        return
 
     def has_repositioning_rules(self) -> bool:
         return len(self._repositioning_rules) > 0
