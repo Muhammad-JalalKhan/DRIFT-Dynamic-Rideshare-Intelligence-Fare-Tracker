@@ -1,0 +1,15 @@
+.git
+.venv
+venv
+**/__pycache__
+**/*.pyc
+**/*.parquet
+**/Notebooks
+**/.ipynb_checkpoints
+02_ml_modeling_anoushey
+Documentations
+Tasks_Assignments
+03_product_ui_monis/saved_models
+03_product_ui_monis/tests
+03_product_ui_monis/.review_tools
+.env*

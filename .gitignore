@@ -24,7 +24,9 @@ serviceAccountKey.json
 # Editor and OS files
 .vscode/
 .DS_Store
+.artifacts/
 Thumbs.db
 
 !data/dashboard_sample.parquet
 !data/taxi_zone_lookup.json
+!data/zones.csv

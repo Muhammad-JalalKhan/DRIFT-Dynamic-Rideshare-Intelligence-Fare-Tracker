@@ -47,41 +47,15 @@ class AnomalyService:
 
     def _load_bundle(self) -> None:
         """Loads isoforest_bundle.pkl if available."""
-        candidate_paths = [
-            self.models_dir / "isoforest_bundle.pkl",
-            self.models_dir.parent.parent / "02_ml_modeling_anoushey" / "saved_models" / "isoforest_bundle.pkl",
-            Path("saved_models/isoforest_bundle.pkl"),
-            Path("../saved_models/isoforest_bundle.pkl")
-        ]
-
-        bundle_path = None
-        for p in candidate_paths:
-            if p.exists():
-                bundle_path = p
-                break
-
-        if not bundle_path:
-            return
-
-        try:
-            import joblib
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                bundle = joblib.load(bundle_path)
-
-            self.model = bundle.get("model")
-            if self.model and hasattr(self.model, "set_params"):
-                # Single-thread execution for deterministic and low-latency web inference
-                try:
-                    self.model.set_params(n_jobs=1)
-                except Exception:
-                    pass
-
-            self.threshold = float(bundle.get("threshold", self.threshold))
-            self.features = bundle.get("features", self.features)
-            self.sklearn_version = bundle.get("sklearn_version", "1.6.1")
-        except Exception:
-            self.model = None
+        from services.engine_service import engine, DriftInferenceEngine
+        active = engine if self.models_dir == Path(__file__).resolve().parent.parent / "saved_models" else DriftInferenceEngine(self.models_dir)
+        self.engine = active
+        bundle = active.bundles.get("anomaly", {})
+        self.model = bundle.get("model")
+        self.threshold = float(bundle.get("threshold", self.threshold))
+        self.features = bundle.get("features", self.features)
+        self.sklearn_version = bundle.get("sklearn_version")
+        return
 
     def is_ready(self) -> bool:
         """Returns True if the Isolation Forest model is loaded and ready."""
@@ -146,12 +120,11 @@ class AnomalyService:
             # Build feature DataFrame with exact feature names
             df_input = pd.DataFrame([[d, f, dur]], columns=self.features)
 
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                raw_score = -float(self.model.score_samples(df_input)[0])
+            audit = self.engine.audit(d, f, dur)
+            raw_score = audit["score"]
 
             score = round(raw_score, 4)
-            is_anomaly = bool(score > self.threshold)
+            is_anomaly = audit["is_anomaly"]
 
             # Generate diagnostic reasons
             reasons: List[str] = []

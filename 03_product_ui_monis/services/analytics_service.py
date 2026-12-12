@@ -93,12 +93,8 @@ class AnalyticsService:
     def _discover_and_load(self) -> None:
         """Discovers any available dataset artifact in project search paths."""
         candidate_names = [
-            "processed_trips.parquet",
-            "processed_trips.csv",
-            "sample_trips.csv",
-            "sample_trips.parquet",
-            "model_ready_trips.parquet",
-            "raw_sample.csv"
+            "dashboard_sample.parquet",
+            "zone_hour_demand.parquet"
         ]
 
         found_path: Optional[Path] = None
@@ -432,27 +428,13 @@ class AnalyticsService:
                 "message": f"Cluster assignments loaded across {len(counts)} demand clusters."
             }
 
-        for base_dir in self.search_paths:
-            for candidate in ["kmeans_bundle.pkl", "demand_kmeans.joblib", "kmeans_model.joblib", "cluster_model.pkl"]:
-                p = base_dir / candidate
-                if p.exists():
-                    return {
-                        "available": True,
-                        "status": "Ready",
-                        "color": "success",
-                        "message": f"K-Means clustering bundle '{p.name}' loaded: 3 archetypes (City Hops, Cross-Borough, Airport)."
-                    }
-
+        from services.engine_service import engine
+        rows = engine.bundles.get("clustering", {}).get("zone_assignments", [])
         return {
-            "available": False,
-            "status": "Awaiting Mining Lead Artifact",
-            "color": "warning",
-            "message": (
-                "K-Means spatial demand clustering artifact ('demand_kmeans.joblib') or 'cluster' column "
-                "in processed trips is pending delivery from Teammate Mining Track (Stage 5)."
-            ),
-            "required_artifact": "saved_models/demand_kmeans.joblib OR 'cluster' column",
-            "expected_schema": "PULocationID, DOLocationID, trip_distance, hour_of_day"
+            "available": bool(rows), "status": "Ready" if rows else "Unavailable",
+            "color": "success" if rows else "warning",
+            "message": f"Historical zone-demand assignments for {len(rows)} zones.",
+            "required_artifact": "models/zone_demand_clusters_bundle.pkl"
         }
 
     def get_anomaly_status(self, data_mode: str = "real") -> Dict[str, Any]:

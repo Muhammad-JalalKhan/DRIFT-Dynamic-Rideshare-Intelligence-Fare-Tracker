@@ -1,1320 +1,168 @@
-/* ==========================================================================
-   DRIFT — Dynamic Rideshare Intelligence & Fare Tracker
-   Visual Design System & Styling
-   ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   1. Root Variables & Typography
-   -------------------------------------------------------------------------- */
-:root {
-    --drift-bg-primary: #0b1120;
-    --drift-bg-card: rgba(15, 23, 42, 0.56);
-    --drift-bg-surface: rgba(14, 27, 44, 0.72);
-    --drift-accent-cyan: #22d3ee;
-    --drift-accent-cyan-hover: #06b6d4;
-    --drift-accent-cyan-dim: rgba(34, 211, 238, 0.14);
-    --drift-accent-amber: #f59e0b;
-    --drift-accent-amber-dim: rgba(245, 158, 11, 0.15);
-    --drift-accent-emerald: #10b981;
-    --drift-accent-crimson: #ef4444;
-    --drift-text-primary: #f8fafc;
-    --drift-text-secondary: #94a3b8;
-    --drift-text-muted: #64748b;
-    --drift-border: rgba(255, 255, 255, 0.12);
-    --drift-border-subtle: rgba(255, 255, 255, 0.06);
-    --drift-radius-card: 20px;
-    --drift-radius-control: 12px;
-}
-
-body {
-    background-color: var(--drift-bg-primary);
-    color: var(--drift-text-primary);
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-    position: relative;
-}
-
-.tabular-nums {
-    font-variant-numeric: tabular-nums;
-}
-
-/* Ambient Mesh Canvas behind Frosted Glass Layers */
-.glass-ambient-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background:
-        radial-gradient(circle at 14% 18%, rgba(34, 211, 238, 0.15) 0%, transparent 42%),
-        radial-gradient(circle at 86% 24%, rgba(59, 130, 246, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 72% 84%, rgba(16, 185, 129, 0.10) 0%, transparent 44%),
-        radial-gradient(circle at 18% 82%, rgba(245, 158, 11, 0.08) 0%, transparent 40%);
-}
-
-#page-content {
-    position: relative;
-    z-index: 1;
-}
-
-/* --------------------------------------------------------------------------
-   2. Welcome Page Hero & Cards
-   -------------------------------------------------------------------------- */
-.drift-welcome {
-    min-height: calc(100vh - 70px);
-    padding: 64px 6% 60px;
-}
-
-.drift-eyebrow {
-    color: var(--drift-accent-cyan);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-}
-
-.drift-hero-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 16px;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.65);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(34, 211, 238, 0.25);
-    box-shadow: 0 6px 20px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    animation: driftFloatBadge 4s ease-in-out infinite;
-}
-
-.drift-hero-title {
-    font-size: clamp(2.4rem, 5.2vw, 4.4rem);
-    font-weight: 800;
-    letter-spacing: -2px;
-    line-height: 1.08;
-    margin-top: 22px;
-    margin-bottom: 18px;
-    background: linear-gradient(110deg, #f8fafc 20%, #22d3ee 48%, #e2e8f0 72%, #f8fafc 95%);
-    background-size: 220% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: textShimmer 7s linear infinite;
-}
-
-.drift-hero-description {
-    font-size: 1.15rem;
-    color: var(--drift-text-secondary);
-    max-width: 660px;
-    margin: 0 auto;
-    line-height: 1.65;
-}
-
-.drift-stat-pill {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.55) 100%);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 14px;
-    padding: 10px 20px;
-    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    transition: transform 0.25s ease, border-color 0.25s ease;
-}
-
-.drift-stat-pill:hover {
-    transform: translateY(-2px);
-    border-color: rgba(34, 211, 238, 0.35);
-}
-
-.drift-feature-card {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.085) 0%, rgba(15, 23, 42, 0.52) 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    border-radius: 22px !important;
-    padding: 28px;
-    height: 100%;
-    backdrop-filter: blur(22px) saturate(165%);
-    -webkit-backdrop-filter: blur(22px) saturate(165%);
-    box-shadow:
-        0 14px 36px -8px rgba(2, 6, 23, 0.62),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18),
-        inset 1px 0 0 rgba(255, 255, 255, 0.08);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.drift-feature-card:hover {
-    transform: translateY(-6px);
-    border-color: rgba(34, 211, 238, 0.45) !important;
-    box-shadow:
-        0 20px 44px -10px rgba(2, 6, 23, 0.78),
-        0 0 28px rgba(34, 211, 238, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
-
-.drift-description {
-    color: var(--drift-text-secondary);
-    line-height: 1.7;
-}
-
-/* --------------------------------------------------------------------------
-   3. Ride Interface Layout & Crystalline Glass Cards
-   -------------------------------------------------------------------------- */
-.drift-main {
-    min-height: calc(100vh - 70px);
-    padding: 28px 4% 48px;
-    background: transparent;
-}
-
-.drift-page-title {
-    font-size: 1.95rem;
-    font-weight: 800;
-    letter-spacing: -0.6px;
-    color: var(--drift-text-primary);
-}
-
-.drift-card {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.48) 100%) !important;
-    backdrop-filter: blur(20px) saturate(160%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.13) !important;
-    border-radius: var(--drift-radius-card) !important;
-    padding: 20px;
-    box-shadow:
-        0 14px 36px -8px rgba(2, 6, 23, 0.6),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16),
-        inset 1px 0 0 rgba(255, 255, 255, 0.06);
-    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
-    position: relative;
-    z-index: 1;
-}
-
-.drift-card:focus-within,
-.drift-card:has(.dash-dropdown-menu) {
-    z-index: 30;
-}
-
-.glass-frosted-strong {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.10) 0%, rgba(15, 23, 42, 0.58) 100%) !important;
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-}
-
-.glass-receipt {
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(15, 23, 42, 0.65) 100%);
-    backdrop-filter: blur(26px) saturate(185%);
-    -webkit-backdrop-filter: blur(26px) saturate(185%);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 16px;
-    box-shadow:
-        0 16px 38px rgba(2, 6, 23, 0.62),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-.neo-inset {
-    background: rgba(2, 6, 23, 0.45) !important;
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    color: #f8fafc !important;
-    border-radius: 12px !important;
-    box-shadow:
-        inset 0 2px 6px rgba(2, 6, 23, 0.48),
-        0 1px 0 rgba(255, 255, 255, 0.06) !important;
-    transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease !important;
-}
-
-.neo-inset:focus {
-    background: rgba(2, 6, 23, 0.65) !important;
-    border-color: rgba(34, 211, 238, 0.6) !important;
-    box-shadow:
-        inset 0 2px 8px rgba(2, 6, 23, 0.65),
-        0 0 0 3px rgba(34, 211, 238, 0.16) !important;
-}
-
-.neo-btn {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(15, 23, 42, 0.68)) !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    box-shadow:
-        0 6px 18px rgba(2, 6, 23, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
-    transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
-}
-
-.neo-btn:hover {
-    border-color: rgba(34, 211, 238, 0.5) !important;
-    box-shadow:
-        0 8px 22px rgba(2, 6, 23, 0.55),
-        0 0 14px rgba(34, 211, 238, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
-}
-
-.neo-btn:active {
-    transform: scale(0.965) !important;
-}
-
-.drift-muted {
-    color: var(--drift-text-secondary);
-}
-
-.drift-muted-subtle {
-    color: var(--drift-text-muted);
-}
-
-.drift-accent {
-    color: var(--drift-accent-cyan);
-}
-
-.drift-input-label {
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    color: var(--drift-text-secondary);
-    text-transform: uppercase;
-    margin-bottom: 6px;
-    display: block;
-}
-
-/* --------------------------------------------------------------------------
-   4. Buttons & Badges
-   -------------------------------------------------------------------------- */
-.drift-badge-brand {
-    background: var(--drift-accent-cyan-dim);
-    color: var(--drift-accent-cyan);
-    border: 1px solid rgba(34, 211, 238, 0.3);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    display: inline-block;
-}
-
-.drift-badge-status {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 20px;
-}
-
-.drift-badge-warning {
-    background: var(--drift-accent-amber-dim) !important;
-    color: var(--drift-accent-amber) !important;
-    border: 1px solid rgba(245, 158, 11, 0.3) !important;
-    font-weight: 600;
-}
-
-.drift-btn-outline {
-    border-color: var(--drift-border) !important;
-    color: var(--drift-text-secondary) !important;
-    background: transparent !important;
-    border-radius: 8px !important;
-    padding: 6px 14px !important;
-    font-size: 0.85rem !important;
-    font-weight: 600 !important;
-    transition: all 0.2s ease !important;
-}
-
-.drift-btn-outline:hover {
-    border-color: var(--drift-accent-cyan) !important;
-    color: var(--drift-accent-cyan) !important;
-    background: var(--drift-accent-cyan-dim) !important;
-}
-
-.drift-btn-utility {
-    background: var(--drift-bg-surface) !important;
-    border: 1px solid var(--drift-border) !important;
-    color: var(--drift-text-secondary) !important;
-    border-radius: 6px !important;
-    font-size: 0.78rem !important;
-    font-weight: 600 !important;
-    padding: 3px 10px !important;
-    transition: all 0.2s ease !important;
-}
-
-.drift-btn-utility:hover {
-    border-color: var(--drift-accent-cyan) !important;
-    color: var(--drift-text-primary) !important;
-}
-
-.drift-predict-btn {
-    background-color: var(--drift-accent-cyan) !important;
-    border: none !important;
-    color: #0b1120 !important;
-    font-weight: 700 !important;
-    font-size: 0.95rem !important;
-    padding: 10px 16px !important;
-    border-radius: var(--drift-radius-control) !important;
-    transition: all 0.2s ease !important;
-}
-
-.drift-predict-btn:hover:not(:disabled) {
-    background-color: var(--drift-accent-cyan-hover) !important;
-    box-shadow: 0 0 15px rgba(34, 211, 238, 0.4);
-}
-
-.drift-predict-btn:disabled {
-    background-color: rgba(34, 211, 238, 0.2) !important;
-    color: var(--drift-text-secondary) !important;
-    border: 1px solid rgba(51, 65, 85, 0.7) !important;
-    cursor: not-allowed !important;
-    opacity: 0.8;
-}
-
-/* --------------------------------------------------------------------------
-   5. Interactive Map Container & Styling
-   -------------------------------------------------------------------------- */
-.drift-map-container {
-    width: 100%;
-    height: 520px;
-    overflow: hidden;
-    border-radius: 14px;
-    background: var(--drift-bg-surface);
-    border: 1px solid var(--drift-border);
-}
-
-.drift-legend-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    display: inline-block;
-}
-
-.legend-pickup {
-    background-color: var(--drift-accent-cyan);
-    box-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
-}
-
-.legend-dropoff {
-    background-color: var(--drift-accent-amber);
-    box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
-}
-
-/* --------------------------------------------------------------------------
-   6. Feedback, Fare & Summary Panels
-   -------------------------------------------------------------------------- */
-.drift-feedback-empty {
-    background: var(--drift-bg-surface);
-    border: 1px dashed var(--drift-border);
-}
-
-.drift-summary-strip {
-    background: var(--drift-bg-surface);
-    border: 1px solid var(--drift-border-subtle);
-}
-
-.drift-fare-box-pending {
-    background: rgba(14, 27, 44, 0.85);
-    border: 1px solid var(--drift-border);
-}
-
-.drift-contract-box {
-    background: #080f1a;
-    border: 1px solid #1e293b;
-}
-
-.drift-code-snippet {
-    color: var(--drift-accent-cyan);
-    font-size: 11px;
-    word-break: break-all;
-}
-
-.drift-alert {
-    background: rgba(34, 211, 238, 0.1) !important;
-    border: 1px solid rgba(34, 211, 238, 0.3) !important;
-    color: #e2e8f0 !important;
-    border-radius: 8px !important;
-}
-
-/* --------------------------------------------------------------------------
-   7. Comprehensive Dark Dropdown (Dash 4.5.1 + Native Dash-Dropdown + Fallback)
-   -------------------------------------------------------------------------- */
-/* Container & Variables: Targets Dash 4.5.1 native CSS vars */
-:root,
-body,
-.drift-main,
-.drift-dropdown,
-.dash-dropdown,
-.dash-dropdown-content,
-.Select {
-    --Dash-Fill-Inverse-Strong: #172338 !important;  /* Menus & search box background */
-    --Dash-Fill-Primary: #0e1b2c !important;         /* Outer trigger background */
-    --Dash-Fill-Secondary: #172338 !important;
-    --Dash-Fill-Disabled: #334155 !important;        /* Option divider border */
-    --Dash-Fill-Interactive-Strong: #22d3ee !important;/* Focus outline & icon color */
-    --Dash-Fill-Interactive-Weak: #164e63 !important;  /* Value count badge */
-    --Dash-Stroke-Strong: #334155 !important;        /* Borders */
-    --Dash-Text-Strong: #f8fafc !important;          /* Option text */
-    --Dash-Text-Weak: #94a3b8 !important;            /* Helper text & action buttons */
-    --Dash-Text-Disabled: #64748b !important;        /* Placeholder text */
-    --Dash-Text-Primary: #f8fafc !important;
-    --Dash-Text-Secondary: #94a3b8 !important;
-    --Dash-Shading-Strong: rgba(0, 0, 0, 0.6) !important;
-    --Dash-Shading-Weak: rgba(0, 0, 0, 0.4) !important;
-}
-
-/* Dash 4.5.1 Native Dropdown Trigger Box */
-.dash-dropdown {
-    background: #0e1b2c !important;
-    background-color: #0e1b2c !important;
-    border: 1px solid #334155 !important;
-    border-radius: var(--drift-radius-control) !important;
-    min-height: 42px !important;
-    color: #f8fafc !important;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
-}
-
-.dash-dropdown:focus,
-.dash-dropdown:focus-within {
-    border-color: #22d3ee !important;
-    outline: 1px solid #22d3ee !important;
-    box-shadow: 0 0 0 1px #22d3ee !important;
-}
-
-.dash-dropdown-trigger {
-    padding: 0 12px !important;
-    min-height: 40px !important;
-    color: #f8fafc !important;
-}
-
-.dash-dropdown-value {
-    color: #f8fafc !important;
-    font-size: 0.92rem !important;
-}
-
-.dash-dropdown-placeholder {
-    color: #64748b !important;
-}
-
-/* Dash 4.5.1 Popover / Menu Content */
-.dash-dropdown-content {
-    background: #172338 !important;
-    background-color: #172338 !important;
-    border: 1px solid #334155 !important;
-    border-radius: var(--drift-radius-control) !important;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
-    color: #f8fafc !important;
-    z-index: 1050 !important;
-}
-
-/* Dash 4.5.1 Search Field inside Dropdown Menu */
-.dash-dropdown-search-container {
-    background: #0e1b2c !important;
-    background-color: #0e1b2c !important;
-    border: 1px solid #334155 !important;
-    border-radius: 6px !important;
-    margin: 8px !important;
-    padding: 6px 10px !important;
-}
-
-.dash-dropdown-search-container:focus-within {
-    border-color: #22d3ee !important;
-    outline: 1px solid #22d3ee !important;
-}
-
-.dash-dropdown-search {
-    color: #f8fafc !important;
-    background: transparent !important;
-    background-color: transparent !important;
-    font-size: 0.92rem !important;
-    caret-color: #22d3ee !important;
-    outline: none !important;
-    border: none !important;
-}
-
-/* Dash 4.5.1 Options List & Options */
-.dash-dropdown-options {
-    background: #172338 !important;
-    background-color: #172338 !important;
-}
-
-.dash-dropdown-option {
-    background: #172338 !important;
-    background-color: #172338 !important;
-    color: #f8fafc !important;
-    padding: 10px 14px !important;
-    font-size: 0.9rem !important;
-    box-shadow: 0 -1px 0 0 rgba(51, 65, 85, 0.4) inset !important;
-    cursor: pointer !important;
-    transition: background-color 0.15s ease, color 0.15s ease !important;
-}
-
-.dash-dropdown-option:hover,
-.dash-dropdown-option:focus,
-.dash-dropdown-option:focus-within {
-    background: #164e63 !important;
-    background-color: #164e63 !important;
-    color: #ffffff !important;
-}
-
-.dash-dropdown-option:has(input:checked) {
-    background: #0e7490 !important;
-    background-color: #0e7490 !important;
-    color: #ffffff !important;
-    font-weight: 600 !important;
-}
-
-/* Dash 4.5.1 Action Buttons (Select all, Clear) */
-.dash-dropdown-actions {
-    background: #0e1b2c !important;
-    border-top: 1px solid #334155 !important;
-    border-bottom: 1px solid #334155 !important;
-    padding: 6px 12px !important;
-}
-
-.dash-dropdown-action-button {
-    color: #94a3b8 !important;
-}
-
-.dash-dropdown-action-button:hover {
-    color: #22d3ee !important;
-}
-
-/* Icons & Counts */
-.dash-dropdown-clear,
-.dash-dropdown-trigger-icon,
-.dash-dropdown-search-icon {
-    color: #94a3b8 !important;
-    fill: #94a3b8 !important;
-}
-
-.dash-dropdown-clear:hover,
-.dash-dropdown-trigger-icon:hover {
-    color: #22d3ee !important;
-    fill: #22d3ee !important;
-}
-
-.dash-dropdown-value-count {
-    background: #164e63 !important;
-    color: #22d3ee !important;
-    border-radius: 4px !important;
-    font-weight: 600 !important;
-}
-
-/* Outer trigger & input box (Fallback / Legacy support) */
-.drift-dropdown .Select-control,
-.Select-control,
-div[class*="-control"] {
-    background-color: #0e1b2c !important;
-    background: #0e1b2c !important;
-    border: 1px solid #334155 !important;
-    border-radius: var(--drift-radius-control) !important;
-    min-height: 42px !important;
-    box-shadow: none !important;
-    color: #f8fafc !important;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
-}
-
-.drift-dropdown .Select.is-focused > .Select-control,
-.Select.is-focused > .Select-control,
-div[class*="-control"]:focus-within {
-    border-color: #22d3ee !important;
-    box-shadow: 0 0 0 1px #22d3ee !important;
-}
-
-/* Values & Placeholders */
-.drift-dropdown .Select-placeholder,
-.drift-dropdown .Select-value-label,
-.drift-dropdown .Select-value,
-.Select-placeholder,
-.Select-value-label,
-.Select-value,
-div[class*="-placeholder"],
-div[class*="-singleValue"] {
-    color: #f8fafc !important;
-    font-size: 0.92rem;
-}
-
-.drift-dropdown .Select-placeholder,
-.Select-placeholder,
-div[class*="-placeholder"] {
-    color: #64748b !important;
-}
-
-/* Search input text */
-.drift-dropdown .Select-input,
-.Select-input {
-    vertical-align: middle !important;
-}
-
-.drift-dropdown .Select-input input,
-.Select-input input,
-.Select-input > input,
-div[class*="-Input"] input {
-    color: #f8fafc !important;
-    background: transparent !important;
-    background-color: transparent !important;
-    font-size: 0.92rem;
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    caret-color: #22d3ee !important;
-}
-
-/* Dropdown arrow and clear button */
-.drift-dropdown .Select-arrow,
-.Select-arrow {
-    border-top-color: #94a3b8 !important;
-}
-
-.drift-dropdown .Select-arrow-zone:hover > .Select-arrow,
-.Select-arrow-zone:hover > .Select-arrow {
-    border-top-color: #22d3ee !important;
-}
-
-.drift-dropdown .Select-clear,
-.Select-clear {
-    color: #94a3b8 !important;
-    font-size: 16px;
-}
-
-.drift-dropdown .Select-clear:hover,
-.Select-clear:hover {
-    color: #f59e0b !important;
-}
-
-/* Menu Dropdown Popup */
-.Select-menu-outer,
-.Select-menu,
-div[class*="-menu"],
-div[class*="-MenuList"] {
-    background-color: #172338 !important;
-    background: #172338 !important;
-    border: 1px solid #334155 !important;
-    border-radius: var(--drift-radius-control) !important;
-    margin-top: 4px;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
-    z-index: 1050 !important;
-    overflow-y: auto !important;
-}
-
-.Select-menu {
-    max-height: 220px;
-}
-
-/* Options */
-.Select-option,
-.VirtualizedSelectOption,
-div[class*="-option"] {
-    background-color: #172338 !important;
-    background: #172338 !important;
-    color: #f8fafc !important;
-    padding: 10px 14px !important;
-    font-size: 0.9rem !important;
-    border-bottom: 1px solid rgba(51, 65, 85, 0.4) !important;
-    cursor: pointer !important;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.Select-option.is-focused,
-.Select-option:hover,
-.VirtualizedSelectFocusedOption,
-div[class*="-option"]:hover,
-div[class*="-option"][class*="-is-focused"] {
-    background-color: #164e63 !important;
-    background: #164e63 !important;
-    color: #ffffff !important;
-}
-
-.Select-option.is-selected,
-div[class*="-option"][class*="-is-selected"] {
-    background-color: #0e7490 !important;
-    background: #0e7490 !important;
-    color: #ffffff !important;
-    font-weight: 600;
-}
-
-.Select-option.is-selected.is-focused,
-div[class*="-option"][class*="-is-selected"][class*="-is-focused"] {
-    background-color: #0891b2 !important;
-    color: #ffffff !important;
-}
-
-.Select-noresults,
-div[class*="-NoOptionsMessage"] {
-    background-color: #172338 !important;
-    color: #94a3b8 !important;
-    padding: 14px;
-    text-align: center;
-    font-size: 0.88rem;
-}
-
-/* Presentation Mode: Suppress floating devtools icon if inadvertently injected */
-.dash-debug-menu,
-.dash-debug-menu__outer {
-    display: none !important;
-}
-
-/* Multi-select Dropdown Pills */
-.Select--multi .Select-value,
-.dash-dropdown-multi-value,
-div[class*="-MultiValueGeneric"],
-div[class*="-multiValue"] {
-    background-color: #164e63 !important;
-    border: 1px solid rgba(34, 211, 238, 0.4) !important;
-    color: #f8fafc !important;
-    border-radius: 6px !important;
-    margin: 3px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-}
-
-.Select--multi .Select-value-label,
-.dash-dropdown-multi-value-label,
-div[class*="-MultiValueGeneric"] span {
-    color: #f8fafc !important;
-    font-size: 0.82rem !important;
-    padding: 2px 8px !important;
-    line-height: 22px !important;
-}
-
-.Select--multi .Select-value-icon,
-.dash-dropdown-multi-value-remove,
-div[class*="-multiValue"] [class*="remove"] {
-    border-right: 1px solid rgba(34, 211, 238, 0.3) !important;
-    color: #94a3b8 !important;
-    padding: 2px 6px !important;
-    cursor: pointer !important;
-}
-
-.Select--multi .Select-value-icon:hover,
-.dash-dropdown-multi-value-remove:hover,
-div[class*="-multiValue"] [class*="remove"]:hover {
-    background-color: rgba(245, 158, 11, 0.25) !important;
-    color: #f59e0b !important;
-}
-
-/* --------------------------------------------------------------------------
-   8. DatePicker Dark Theme (dcc.DatePickerSingle)
-   -------------------------------------------------------------------------- */
-.drift-date-picker .SingleDatePicker,
-.drift-date-picker .SingleDatePickerInput {
-    background: transparent !important;
-    border: none !important;
-    width: 100%;
-}
-
-.drift-date-picker .DateInput {
-    background: transparent !important;
-    width: 100%;
-}
-
-.drift-date-picker .DateInput_input {
-    background-color: #0e1b2c !important;
-    border: 1px solid #334155 !important;
-    border-radius: var(--drift-radius-control) !important;
-    color: #f8fafc !important;
-    font-size: 0.9rem !important;
-    padding: 8px 12px !important;
-    line-height: 24px !important;
-    width: 100% !important;
-    transition: border-color 0.2s ease;
-}
-
-.drift-date-picker .DateInput_input__focused {
-    border-color: #22d3ee !important;
-    box-shadow: 0 0 0 1px #22d3ee !important;
-}
-
-.drift-date-picker .SingleDatePicker_picker {
-    background-color: #172338 !important;
-    border: 1px solid #334155 !important;
-    border-radius: 10px !important;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
-    z-index: 1060 !important;
-}
-
-.drift-date-picker .DayPickerNavigation_button {
-    background: #0e1b2c !important;
-    border: 1px solid #334155 !important;
-    color: #f8fafc !important;
-}
-
-.drift-date-picker .CalendarMonth,
-.drift-date-picker .CalendarMonthGrid {
-    background-color: #172338 !important;
-}
-
-.drift-date-picker .CalendarMonth_caption {
-    color: #f8fafc !important;
-}
-
-.drift-date-picker .DayPicker_weekHeader {
-    color: #94a3b8 !important;
-}
-
-.drift-date-picker .CalendarDay__default {
-    background-color: #172338 !important;
-    color: #f8fafc !important;
-    border: 1px solid #1e293b !important;
-}
-
-.drift-date-picker .CalendarDay__default:hover {
-    background-color: #164e63 !important;
-    color: #ffffff !important;
-}
-
-.drift-date-picker .CalendarDay__selected {
-    background-color: #22d3ee !important;
-    color: #0b1120 !important;
-    font-weight: 700 !important;
-}
-
-/* --------------------------------------------------------------------------
-   9. Responsive Breakpoints & Accessibility
-   -------------------------------------------------------------------------- */
-@media (max-width: 991.98px) {
-    .drift-map-container {
-        height: 420px;
-    }
-}
-
-@media (max-width: 767.98px) {
-    .drift-welcome {
-        padding: 55px 16px 30px;
-    }
-
-    .drift-main {
-        padding: 24px 14px;
-    }
-
-    .drift-page-title {
-        font-size: 1.6rem;
-    }
-
-    .drift-feature-card {
-        padding: 16px;
-    }
-
-    .drift-hero-title {
-        letter-spacing: -1px;
-    }
-
-    .drift-map-container {
-        height: 330px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .drift-feature-card,
-    .drift-card,
-    .drift-predict-btn,
-    .drift-btn-outline,
-    .drift-btn-utility {
-        transition: none !important;
-    }
-
-    .drift-feature-card:hover {
-        transform: none !important;
-    }
-}
-
-/* --------------------------------------------------------------------------
-   10. Phase 2: DRIFT Intelligence & KPI Cards
-   -------------------------------------------------------------------------- */
-
-.drift-kpi-card {
-    border-top: 2px solid var(--drift-accent-cyan) !important;
-    background: linear-gradient(180deg, rgba(23, 35, 56, 0.98) 0%, rgba(14, 27, 44, 0.95) 100%) !important;
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.drift-kpi-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    border-color: var(--drift-accent-cyan) !important;
-}
-
-.drift-kpi-val {
-    font-size: 1.85rem;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    line-height: 1.2;
-}
-
-.drift-kpi-unit {
-    font-size: 0.92rem;
-    font-weight: 700;
-    text-transform: uppercase;
-}
-
-.drift-kpi-icon {
-    font-size: 1.25rem;
-}
-
-/* Responsive grid padding & dark background for charts (prevents white loading flash) */
-.drift-card .dash-graph,
-.drift-card .js-plotly-plot,
-.drift-card .plot-container,
-.drift-card .svg-container {
-    width: 100% !important;
-    max-width: 100% !important;
-    border-radius: 12px;
-    background-color: #172338 !important;
-}
-
-/* --------------------------------------------------------------------------
-   11. Phase 2 Demo Mode & Source Selector
-   -------------------------------------------------------------------------- */
-
-.drift-source-bar {
-    background: #0e1b2c;
-    border: 1px solid #334155;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-}
-
-.drift-source-toggle .form-check {
-    margin-right: 1.5rem;
-    display: inline-flex;
-    align-items: center;
-}
-
-.drift-source-toggle .form-check-input {
-    background-color: #0b1120;
-    border-color: #334155;
-    cursor: pointer;
-    width: 1.15em;
-    height: 1.15em;
-    margin-top: 0;
-}
-
-.drift-source-toggle .form-check-input:checked {
-    background-color: #22d3ee;
-    border-color: #22d3ee;
-    box-shadow: 0 0 8px rgba(34, 211, 238, 0.5);
-}
-
-.drift-source-toggle .form-check-label {
-    color: #f8fafc;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    margin-left: 0.5rem;
-}
-
-.drift-demo-banner {
-    background: rgba(245, 158, 11, 0.08) !important;
-    border: 1px solid rgba(245, 158, 11, 0.4) !important;
-    border-radius: 12px !important;
-    backdrop-filter: blur(8px);
-}
-
-/* --------------------------------------------------------------------------
-   12. Milestone 4 Mobile SaaS, Fraud Guard & Touch Polish
-   -------------------------------------------------------------------------- */
-
-.drift-navbar {
-    background: rgba(15, 23, 42, 0.9) !important;
-    backdrop-filter: blur(12px);
-    position: sticky;
-    top: 0;
-    z-index: 1040;
-}
-
-.drift-nav-link {
-    color: #94a3b8 !important;
-    font-size: 0.92rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: color 0.2s ease;
-    border-radius: 6px;
-    padding: 6px 12px !important;
-}
-
-.drift-nav-link:hover,
-.drift-nav-link:focus {
-    color: #f8fafc !important;
-    background: rgba(255, 255, 255, 0.05);
-}
-
-.drift-btn-chip {
-    background-color: #172338 !important;
-    border: 1px solid #334155 !important;
-    color: #e2e8f0 !important;
-    font-size: 0.82rem !important;
-    font-weight: 600 !important;
-    border-radius: 20px !important;
-    padding: 5px 12px !important;
-    min-height: 36px;
-    display: inline-flex;
-    align-items: center;
-    transition: all 0.2s ease;
-}
-
-.drift-btn-chip:hover {
-    border-color: #22d3ee !important;
-    color: #22d3ee !important;
-    background-color: #1e2e46 !important;
-    transform: translateY(-1px);
-}
-
-.drift-diagnostic-panel {
-    background: rgba(14, 27, 44, 0.7);
-    border: 1px solid #1e293b;
-    border-radius: 10px;
-}
-
-.drift-diagnostic-li {
-    line-height: 1.6;
-    font-size: 0.92rem;
-}
-
-/* Ensure mobile form controls have font-size >= 16px to prevent iOS auto-zoom */
-@media (max-width: 768px) {
-    input, select, textarea, .form-control, .drift-form-control {
-        font-size: 16px !important;
-        min-height: 44px;
-    }
-
-    .drift-predict-btn,
-    .drift-btn-utility,
-    .drift-btn-outline {
-        min-height: 44px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-    }
-}
-
-/* --------------------------------------------------------------------------
-   13. Crystalline Animations, Stepper, Itemized Receipt & Anomaly Gauge
-   -------------------------------------------------------------------------- */
-
-/* Keyframe Animations */
-@keyframes textShimmer {
-    0% { background-position: 0% 50%; }
-    100% { background-position: 220% 50%; }
-}
-
-@keyframes driftFloatBadge {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-4px); }
-}
-
-@keyframes driftPulseGlow {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.7); opacity: 1; }
-    50% { box-shadow: 0 0 0 7px rgba(34, 211, 238, 0); opacity: 0.75; }
-}
-
-@keyframes btnSheen {
-    0% { transform: translateX(-120%) skewX(-20deg); }
-    100% { transform: translateX(220%) skewX(-20deg); }
-}
-
-@keyframes scanLaser {
-    0% { top: 0%; opacity: 0; }
-    15% { opacity: 1; }
-    85% { opacity: 1; }
-    100% { top: 100%; opacity: 0; }
-}
-
-@keyframes fadeSlideUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.drift-fade-in {
-    animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Frosted Navbar & Live Pulse Dot */
-.drift-navbar {
-    background: rgba(15, 23, 42, 0.62) !important;
-    backdrop-filter: blur(22px) saturate(165%) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
-    box-shadow: 0 10px 30px rgba(2, 6, 23, 0.45);
-}
-
-.drift-pulse-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: #22d3ee;
-    display: inline-block;
-    animation: driftPulseGlow 2.2s infinite;
-}
-
-/* CTA Sheen Effect */
-.drift-predict-btn {
-    position: relative;
-    overflow: hidden;
-}
-
-.drift-predict-btn:not(:disabled)::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 45%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-    transform: translateX(-120%) skewX(-20deg);
-    transition: none;
-}
-
-.drift-predict-btn:not(:disabled):hover::after {
-    animation: btnSheen 0.85s ease-in-out;
-}
-
-/* 3-Step Visual Stepper */
-.drift-stepper {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: rgba(2, 6, 23, 0.38);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
-    padding: 8px 12px;
-    margin-bottom: 18px;
-    gap: 6px;
-}
-
-.drift-step-item {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #94a3b8;
-}
-
-.drift-step-item.active {
-    color: #22d3ee;
-}
-
-.drift-step-num {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.72rem;
-    font-weight: 800;
-    background: rgba(34, 211, 238, 0.14);
-    color: #22d3ee;
-    border: 1px solid rgba(34, 211, 238, 0.35);
-}
-
-.drift-step-arrow {
-    color: #475569;
-    font-size: 0.85rem;
-}
-
-/* Itemized Fare Receipt Rows */
-.drift-receipt-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 6px 0;
-    font-size: 0.86rem;
-    color: #cbd5e1;
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
-}
-
-.drift-receipt-row:last-of-type {
-    border-bottom: none;
-}
-
-.drift-receipt-total {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding-top: 10px;
-    margin-top: 6px;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
-}
-
-/* Laser Scanner Effect on Receipt / Result Card */
-.drift-scanner-container {
-    position: relative;
-    overflow: hidden;
-}
-
-.drift-laser-beam {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, transparent, #22d3ee, #ffffff, #22d3ee, transparent);
-    box-shadow: 0 0 14px 2px rgba(34, 211, 238, 0.75);
-    pointer-events: none;
-    z-index: 10;
-    opacity: 0;
-    animation: scanLaser 1.15s ease-in-out 1;
-}
-
-/* Horizontal Speedometer Anomaly Risk Gauge */
-.glass-gauge-trough {
-    background: rgba(2, 6, 23, 0.65);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 14px;
-    padding: 18px 16px 14px;
-    box-shadow: inset 0 3px 10px rgba(2, 6, 23, 0.8);
-}
-
-.drift-gauge-track {
-    position: relative;
-    height: 14px;
-    border-radius: 999px;
-    background: linear-gradient(90deg,
-        #10b981 0%,
-        #10b981 52%,
-        #f59e0b 58%,
-        #f59e0b 64.76%,
-        #ef4444 68%,
-        #ef4444 100%
-    );
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
-}
-
-.drift-gauge-cutoff {
-    position: absolute;
-    top: -6px;
-    bottom: -6px;
-    width: 2px;
-    background: #ffffff;
-    box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
-    z-index: 2;
-}
-
-.drift-gauge-cutoff-label {
-    position: absolute;
-    top: -22px;
-    transform: translateX(-50%);
-    font-size: 10px;
-    font-weight: 700;
-    color: #f8fafc;
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    padding: 1px 6px;
-    border-radius: 6px;
-    white-space: nowrap;
-}
-
-.drift-gauge-needle {
-    position: absolute;
-    top: 50%;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    background: #ffffff;
-    border: 3px solid #0b1120;
-    box-shadow: 0 0 14px rgba(255, 255, 255, 0.95), 0 0 24px rgba(34, 211, 238, 0.65);
-    z-index: 3;
-    transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Plain-English Verdict Banner */
-.drift-verdict-safe {
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.38);
-    border-radius: 14px;
-}
-
-.drift-verdict-fraud {
-    background: rgba(239, 68, 68, 0.14);
-    border: 1px solid rgba(239, 68, 68, 0.45);
-    border-radius: 14px;
-}
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+:root { --canvas:#F8F9FA; --surface:#FFFFFF; --ink:#0F172A; --muted:#475569; --line:#E2E8F0; --amber:#D97706; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--canvas); color:var(--ink); font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; }
+a { color:inherit; }
+.topbar { height:60px; padding:0 32px; display:flex; align-items:center; justify-content:space-between; background:white; border-bottom:1px solid var(--line); gap:24px; }
+.brand { text-decoration:none; font-size:13px; white-space:nowrap; }
+.brand strong { font-size:20px; letter-spacing:-1px; }
+.brand span { color:var(--muted); }
+.view-switcher { display:flex; padding:4px; border:1px solid var(--line); border-radius:8px; gap:4px; background:var(--canvas); }
+.view-switcher a { padding:6px 13px; text-decoration:none; font-size:12px; font-weight:600; border-radius:5px; }
+.view-switcher a.active { background:#FFFBEB; color:#92400E; box-shadow:0 0 0 1px #FDE68A; }
+.data-toolbar { display:flex; align-items:center; gap:20px; padding:12px 32px; border-bottom:1px solid var(--line); font-size:11px; color:var(--muted); }
+.data-toolbar label { white-space:nowrap; }
+.data-toolbar input { margin-right:5px; accent-color:var(--amber); }
+.data-toolbar #data-mode { display:flex; gap:12px; flex-shrink:0; }
+#data-status { max-width:800px; }
+/* A delayed status hint never hides content or intercepts controls. */
+#page-content[data-dash-is-loading="true"]::before,
+#page-content:has([data-dash-is-loading="true"])::before {
+    content:"Updating…"; position:fixed; top:66px; right:20px; z-index:1000;
+    padding:5px 10px; border:1px solid #FDE68A; border-radius:5px;
+    background:#FFFBEB; color:#92400E; font-size:11px; pointer-events:none;
+    opacity:0; animation:show-update-hint .15s ease .25s forwards;
+}
+@keyframes show-update-hint { to { opacity:1; } }
+@media(prefers-reduced-motion:reduce) {
+    #page-content[data-dash-is-loading="true"]::before,
+    #page-content:has([data-dash-is-loading="true"])::before { animation:none; opacity:1; }
+}
+main { max-width:1500px; padding:32px; margin:auto; }
+.page-heading { margin-bottom:26px; }
+.eyebrow { font-size:10px; font-weight:700; letter-spacing:1.4px; color:var(--muted); margin-bottom:10px; }
+h1 { font-size:30px; letter-spacing:-1px; font-weight:800; margin:8px 0; }
+h2 { font-size:16px; font-weight:700; margin:0 0 18px; letter-spacing:-.3px; }
+h3 { font-size:15px; font-weight:700; }
+p { color:var(--muted); line-height:1.7; margin-bottom:12px; }
+.workspace-grid { display:grid; grid-template-columns:minmax(270px,35fr) minmax(0,65fr); gap:24px; align-items:start; }
+.panel { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:24px; min-width:0; }
+.control-rail { position:sticky; top:24px; }
+.decision-canvas { display:flex; flex-direction:column; gap:20px; min-width:0; }
+.field { margin-bottom:25px; }
+.field label { display:block; font-size:12px; font-weight:600; margin-bottom:9px; }
+.field input { width:100%; border:1px solid #CBD5E1; padding:11px 12px; border-radius:6px; background:white; color:var(--ink); }
+.field .rc-slider { margin-top:20px; }
+.rc-slider-track { background:var(--amber); }
+.rc-slider-handle { border-color:var(--amber); }
+.dash-slider-range,.dash-slider-thumb { background:var(--amber) !important; }
+.dash-slider-track { background:var(--line) !important; }
+.dash-slider-dot { background:#FDE68A !important; }
+button { border-radius:6px; padding:11px 15px; font:inherit; font-weight:600; border:1px solid var(--amber); background:var(--amber); color:white; cursor:pointer; }
+button:hover { background:#B45309; }
+button.secondary { background:white; color:var(--ink); border-color:var(--line); text-align:left; font-size:12px; }
+button.secondary:hover { background:#FFFBEB; border-color:#FDE68A; }
+.preset-stack,.stress-controls { display:flex; flex-direction:column; gap:12px; }
+.preset-stack { margin-bottom:24px; }
+.metric-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.metric-grid.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.price { font-size:clamp(23px,2.4vw,36px); font-weight:800; letter-spacing:-1px; margin-bottom:8px; }
+.price-card { padding:22px 18px; }
+.price-card p { font-size:11px; }
+.recommended { border-color:var(--amber); background:#FFFBEB; }
+.recommended .price { color:#92400E; }
+.numeric,.tabular-nums,.price,.status-pill,td,input { font-variant-numeric:tabular-nums; }
+.status-pill { display:inline-block; padding:5px 9px; font-size:10px; font-weight:600; background:#F8FAFC; border:1px solid var(--line); color:var(--muted); border-radius:5px; }
+.status-pill.verified { background:#ECFDF5; border-color:#A7F3D0; color:#065F46; }
+.status-pill.caution { background:#FFFBEB; border-color:#FDE68A; color:#92400E; }
+.status-pill.anomaly { background:#FEF2F2; border-color:#FECACA; color:#991B1B; }
+.pill-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.section-heading { display:flex; justify-content:space-between; align-items:start; gap:10px; }
+.route-map { border-radius:6px; overflow:hidden; margin-bottom:12px; }
+.muted,small { font-size:11px; color:var(--muted); line-height:1.7; }
+.empty-state { border-style:dashed; background:#FAFBFC; }
+.empty-state p { margin:0; }
+.table-scroll { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:11px; }
+th { color:var(--muted); font-weight:600; text-align:left; white-space:nowrap; }
+th,td { padding:12px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+.mono,code,pre { font-family:'JetBrains Mono',monospace; }
+code { color:var(--muted); font-size:11px; overflow-wrap:anywhere; }
+pre { background:#F8FAFC; padding:14px; border-radius:6px; font-size:11px; white-space:pre-wrap; overflow-wrap:anywhere; max-height:350px; overflow:auto; margin-top:12px; }
+li { margin-bottom:10px; color:var(--muted); font-size:12px; line-height:1.7; }
+.diagnostic-image { max-width:100%; height:auto; }
+.model-walkthrough { margin-bottom:24px; }
+.model-walkthrough>.field { max-width:540px; }
+.model-guide-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.model-use-card { display:flex; flex-direction:column; padding:20px; border:1px solid var(--line); border-radius:8px; background:var(--canvas); }
+.model-card-heading { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.model-number { font-family:'JetBrains Mono',monospace; font-size:12px; color:#92400E; background:#FFFBEB; border:1px solid #FDE68A; border-radius:5px; padding:4px 7px; }
+.model-purpose { font-size:12px; }
+.model-example-value { font-size:17px; font-weight:700; margin-bottom:10px; }
+.model-try-link { color:#92400E; font-size:12px; font-weight:600; margin-top:auto; width:fit-content; text-underline-offset:3px; }
+.lab-shortcuts { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px; }
+.lab-shortcuts a { color:#92400E; background:#FFFBEB; border:1px solid #FDE68A; padding:9px 12px; border-radius:6px; text-decoration:none; font-size:12px; font-weight:600; }
+.lab-shortcuts a:hover { background:#FEF3C7; }
+#lab-examples,#lab-system-status { scroll-margin-top:24px; }
+.lab-price-checker,.lab-status-section { margin-bottom:24px; }
+.lab-explanation { margin:0 0 16px; }
+.lab-explanation summary { cursor:pointer; font-size:11px; font-weight:600; color:var(--muted); }
+.lab-explanation[open] summary { margin-bottom:10px; }
+.lab-scenario { display:flex; flex-direction:column; gap:5px; }
+.lab-scenario strong { font-size:12px; }
+.lab-scenario span { font-size:11px; }
+.lab-receipt-values { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding:18px 0; }
+.lab-receipt-values>div { display:flex; flex-direction:column; gap:5px; }
+.lab-receipt-values span { font-size:11px; color:var(--muted); }
+.lab-receipt-values strong { font-size:18px; overflow-wrap:anywhere; }
+.lab-feature-list { list-style:none; padding:0; margin:0 0 18px; }
+.lab-feature-list li { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0; padding:14px 0; border-bottom:1px solid var(--line); }
+.lab-feature-list strong { color:var(--ink); font-size:13px; }
+.lab-feature-list p { margin:4px 0 0; }
+.lab-feature-list .status-pill { flex-shrink:0; }
+.lab-advanced { border-top:1px solid var(--line); padding-top:16px; margin-top:16px; }
+.lab-advanced>summary,.lab-faq>summary { font-size:12px; font-weight:600; cursor:pointer; }
+.lab-advanced[open]>summary { margin-bottom:16px; }
+.lab-faq { border-bottom:1px solid var(--line); padding:14px 0; }
+.lab-faq:last-child { border-bottom:0; padding-bottom:0; }
+.lab-faq p { font-size:12px; margin:12px 0 0; }
+.lab-status-section .section-heading { flex-wrap:wrap; }
+.lab-advanced .data-toolbar { flex-wrap:wrap; padding:12px 0; border:0; }
+.lab-advanced #data-status { flex-basis:100%; }
+#lab-stress-tests { scroll-margin-top:24px; }
+@media(max-width:700px) { .model-guide-grid { grid-template-columns:1fr; } }
+footer { padding:28px 32px; text-align:center; font-size:10px; color:var(--muted); }
+body:has(.rider-page) .data-toolbar { display:none; }
+body:has(.driver-page) .data-toolbar { display:none; }
+#driver-result { scroll-margin-top:20px; }
+.driver-control-note { margin-top:18px; margin-bottom:0; }
+.driver-offer-summary { border-color:#FDE68A; }
+.driver-offer-amounts { display:grid; grid-template-columns:1fr 1fr; gap:20px; padding:20px 0; }
+.driver-offer-amounts>div { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.driver-offer-amounts span { color:var(--muted); font-size:12px; }
+.driver-offer-amounts strong { font-size:clamp(25px,3vw,40px); letter-spacing:-1px; overflow-wrap:anywhere; }
+.driver-offer-amounts>div:first-child strong { color:#92400E; }
+.driver-offer-difference { padding:14px; background:#FFFBEB; border-radius:6px; font-size:14px; font-weight:600; color:#92400E; }
+.driver-tip-value { font-size:clamp(25px,2.4vw,36px); font-weight:800; margin-bottom:10px; }
+.driver-destination { font-size:24px; font-weight:700; margin-bottom:12px; }
+.driver-map-place { margin-bottom:4px; font-size:13px; font-weight:600; }
+.driver-map-legend { display:flex; flex-wrap:wrap; gap:10px 18px; margin-bottom:14px; }
+.driver-legend-item { display:inline-flex; align-items:center; gap:6px; font-size:11px; color:var(--muted); }
+.driver-legend-swatch { width:12px; height:12px; border-radius:3px; flex-shrink:0; border:1px solid rgba(15,23,42,.1); }
+.rider-trip-options { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.rider-view-estimate { display:block; padding:12px; background:var(--amber); border-radius:6px; color:white; text-align:center; font-size:13px; font-weight:700; text-decoration:none; }
+.rider-view-estimate:hover { background:#B45309; color:white; }
+#rider-result { scroll-margin-top:20px; }
+button.rider-swap { width:100%; margin:-6px 0 22px; text-align:center; color:var(--muted); }
+.rider-price-check { border-top:1px solid var(--line); padding-top:18px; margin-top:20px; }
+.rider-price-check summary,.rider-estimate-details summary { font-size:12px; font-weight:600; cursor:pointer; }
+.rider-price-check[open] summary,.rider-estimate-details[open] summary { margin-bottom:14px; }
+.rider-examples { display:flex; flex-wrap:wrap; gap:8px; margin-top:24px; }
+.rider-examples>span { flex-basis:100%; }
+button.rider-clear { display:block; background:none; border:0; color:var(--muted); font-size:11px; text-decoration:underline; padding:12px 0 0; }
+.rider-welcome { padding:32px; }
+.rider-welcome h2 { font-size:23px; }
+.rider-welcome ol { padding-left:20px; margin:24px 0; }
+.rider-fare-summary { border-color:#FDE68A; }
+.rider-estimate-label { margin:22px 0 2px; font-weight:600; font-size:13px; }
+.rider-fare-line { display:flex; align-items:baseline; gap:10px; margin-bottom:12px; }
+.rider-main-price { font-size:56px; font-weight:800; letter-spacing:-2px; color:#92400E; }
+.rider-fare-range { display:grid; grid-template-columns:1fr 1fr; background:#FFFBEB; border-radius:6px; margin:20px 0 16px; padding:16px; gap:16px; }
+.rider-fare-range>div { display:flex; flex-direction:column; gap:4px; }
+.rider-fare-range span { font-size:12px; color:var(--muted); }
+.rider-fare-range strong { font-size:21px; }
+.rider-estimate-details { border-top:1px solid var(--line); padding-top:16px; }
+.rider-estimate-details p { font-size:12px; margin-bottom:8px; }
+:focus-visible { outline:3px solid #D97706; outline-offset:3px; }
+@media(max-width:1000px) { .brand span { display:none; } .workspace-grid { grid-template-columns:minmax(250px,35fr) minmax(0,65fr); gap:16px; } main { padding:24px 18px; } .panel { padding:18px; } .metric-grid { grid-template-columns:1fr; } .price-card { display:flex; flex-wrap:wrap; align-items:center; gap:12px; } .price-card>* { margin:0; } .price-card .price { margin-left:auto; } .data-toolbar { flex-wrap:wrap; gap:8px 16px; } }
+@media(max-width:700px) { .topbar { height:auto; min-height:60px; padding:14px 16px; flex-wrap:wrap; gap:12px; } .view-switcher { width:100%; justify-content:space-between; } .view-switcher a { padding:6px 8px; font-size:11px; } .workspace-grid { grid-template-columns:1fr; } .control-rail { position:static; } h1 { font-size:26px; } .data-toolbar { padding:12px 18px; } .metric-grid.two { grid-template-columns:1fr; } }

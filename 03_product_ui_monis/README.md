@@ -1,3 +1,13 @@
+# Current SaaS workspace
+
+The active application follows the new three-view guide: Rider Quote (/ride), Driver Copilot (/driver), and System & Model Lab (/lab). Models now load from root models/ through src/drift_engine.py. The old trip clustering bundle has been replaced by zone_demand_clusters_bundle.pkl (four profiles, 253 assignments).
+
+Run from the repository root: python 03_product_ui_monis/app.py, then open http://localhost:7860. Build containers from the repository root with docker compose up --build; both Dockerfile locations require the root build context. See the root README for model contracts, missing-data behavior, and verification commands.
+
+The historical notes below describe the previous four-page implementation, whose helper functions remain for regression coverage. They do not describe the active navigation or model registry.
+
+---
+
 # DRIFT — Product UI & Live Beta (`03_product_ui_monis`)
 
 Interactive Plotly Dash 4.5.1 web application for **DRIFT (Dynamic Rideshare Intelligence & Fare Tracker)**, built for DS-311 Data Mining (P11: NYC Mobility Pattern Miner).
