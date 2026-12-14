@@ -8,7 +8,6 @@ on:
 jobs:
   deploy-to-hf:
     runs-on: ubuntu-latest
-    if: ${{ secrets.HF_TOKEN != '' }}
 
     steps:
       - name: 1. Checkout Repository Code
@@ -81,6 +80,10 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "ERROR: HF_TOKEN secret is not set in GitHub Repository Secrets."
+            exit 1
+          fi
           cd hf_deploy
           git init
           git config user.name "github-actions[bot]"
