@@ -76,7 +76,7 @@ jobs:
           )
           PYEOF
 
-      - name: 5. Push Bundle to Hugging Face Space
+      - name: 5. Upload Bundle to Hugging Face Space
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
@@ -84,11 +84,18 @@ jobs:
             echo "ERROR: HF_TOKEN secret is not set in GitHub Repository Secrets."
             exit 1
           fi
-          cd hf_deploy
-          git init
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git branch -M main
-          git add -A
-          git commit -m "Deploy DRIFT from GitHub main (${{ github.sha }})"
-          git push --force "https://Monis-0000:${HF_TOKEN}@huggingface.co/spaces/Monis-0000/drift-nyc-mobility" main
+          pip install -q huggingface_hub
+          python - << 'PYEOF'
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          api.upload_folder(
+              folder_path="hf_deploy",
+              repo_id="Monis-0000/drift-nyc-mobility",
+              repo_type="space",
+              commit_message="Deploy DRIFT from GitHub main (${{ github.sha }})",
+              delete_patterns="*",
+          )
+          print("Successfully uploaded to Hugging Face Space!")
+          PYEOF
