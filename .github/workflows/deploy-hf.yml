@@ -58,10 +58,7 @@ jobs:
               "import os\n"
               "import sys\n"
               "import spaces\n"
-              "import gradio as gr\n"
-              "from fastapi import FastAPI\n"
-              "from fastapi.middleware.wsgi import WSGIMiddleware\n"
-              "import uvicorn\n\n"
+              "import gradio as gr\n\n"
               "@spaces.GPU\n"
               "def _zerogpu_keepalive(x):\n"
               "    return 'DRIFT Ready'\n\n"
@@ -72,13 +69,11 @@ jobs:
               "ui_dir = os.path.abspath('03_product_ui_monis')\n"
               "sys.path.insert(0, ui_dir)\n"
               "os.chdir(ui_dir)\n"
-              "from app import server as dash_flask_server\n\n"
-              "fastapi_app = FastAPI()\n"
-              "fastapi_app.mount('/', WSGIMiddleware(dash_flask_server))\n\n"
+              "from app import app as dash_app\n\n"
               "if __name__ == '__main__':\n"
               "    demo.launch(prevent_thread_lock=True, server_name='127.0.0.1', server_port=7861, quiet=True)\n"
               "    port = int(os.environ.get('PORT', '7860'))\n"
-              "    uvicorn.run(fastapi_app, host='0.0.0.0', port=port)\n",
+              "    dash_app.run(host='0.0.0.0', port=port, debug=False, use_reloader=False)\n",
               encoding="utf-8",
           )
           PYEOF
