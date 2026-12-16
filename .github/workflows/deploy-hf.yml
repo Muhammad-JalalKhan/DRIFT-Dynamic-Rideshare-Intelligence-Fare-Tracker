@@ -37,6 +37,7 @@ jobs:
           rm -rf hf_deploy/03_product_ui_monis/Notebooks hf_deploy/03_product_ui_monis/tests
           find hf_deploy -type d -name "__pycache__" -exec rm -rf {} +
           cp requirements.txt hf_deploy/requirements.txt
+          printf "\nflask[async]\nasgiref>=3.8.0\n" >> hf_deploy/requirements.txt
 
           python - << 'PYEOF'
           from pathlib import Path
