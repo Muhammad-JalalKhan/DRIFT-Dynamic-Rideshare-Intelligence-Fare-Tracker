@@ -56,22 +56,24 @@ jobs:
           )
           Path("hf_deploy/app.py").write_text(
               "import os\n"
-              "import sys\n\n"
-              "port = os.environ.get('PORT', '7860')\n"
-              "os.execvp(\n"
-              "    sys.executable,\n"
-              "    [\n"
-              "        sys.executable,\n"
-              "        '-m',\n"
-              "        'gunicorn',\n"
-              "        '--chdir', '03_product_ui_monis',\n"
-              "        '--bind', f'0.0.0.0:{port}',\n"
-              "        '--workers', '1',\n"
-              "        '--threads', '4',\n"
-              "        '--timeout', '120',\n"
-              "        'app:server',\n"
-              "    ],\n"
-              ")\n",
+              "import sys\n"
+              "import spaces\n"
+              "import gradio as gr\n"
+              "from fastapi import FastAPI\n"
+              "from fastapi.middleware.wsgi import WSGIMiddleware\n"
+              "import uvicorn\n\n"
+              "@spaces.GPU\n"
+              "def _zerogpu_keepalive():\n"
+              "    return 'DRIFT Ready'\n\n"
+              "ui_dir = os.path.abspath('03_product_ui_monis')\n"
+              "sys.path.insert(0, ui_dir)\n"
+              "os.chdir(ui_dir)\n"
+              "from app import server as dash_flask_server\n\n"
+              "fastapi_app = FastAPI()\n"
+              "fastapi_app.mount('/', WSGIMiddleware(dash_flask_server))\n\n"
+              "if __name__ == '__main__':\n"
+              "    port = int(os.environ.get('PORT', '7860'))\n"
+              "    uvicorn.run(fastapi_app, host='0.0.0.0', port=port)\n",
               encoding="utf-8",
           )
           PYEOF
