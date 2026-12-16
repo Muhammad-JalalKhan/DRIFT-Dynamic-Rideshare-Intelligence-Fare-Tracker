@@ -63,8 +63,12 @@ jobs:
               "from fastapi.middleware.wsgi import WSGIMiddleware\n"
               "import uvicorn\n\n"
               "@spaces.GPU\n"
-              "def _zerogpu_keepalive():\n"
+              "def _zerogpu_keepalive(x):\n"
               "    return 'DRIFT Ready'\n\n"
+              "with gr.Blocks() as demo:\n"
+              "    btn = gr.Button('Ready')\n"
+              "    out = gr.Textbox()\n"
+              "    btn.click(_zerogpu_keepalive, inputs=btn, outputs=out)\n\n"
               "ui_dir = os.path.abspath('03_product_ui_monis')\n"
               "sys.path.insert(0, ui_dir)\n"
               "os.chdir(ui_dir)\n"
@@ -72,6 +76,7 @@ jobs:
               "fastapi_app = FastAPI()\n"
               "fastapi_app.mount('/', WSGIMiddleware(dash_flask_server))\n\n"
               "if __name__ == '__main__':\n"
+              "    demo.launch(prevent_thread_lock=True, server_name='127.0.0.1', server_port=7861, quiet=True)\n"
               "    port = int(os.environ.get('PORT', '7860'))\n"
               "    uvicorn.run(fastapi_app, host='0.0.0.0', port=port)\n",
               encoding="utf-8",
